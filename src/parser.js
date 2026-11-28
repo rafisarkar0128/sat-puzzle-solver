@@ -1,11 +1,9 @@
-// DIMACS parser implementation
-
 /**
  * Parses a DIMACS formatted string into a structured format.
  * @param {string} input - The DIMACS formatted string to parse.
  * @returns {Object} - An object containing the number of variables, the number of clauses, and the clauses themselves.
  */
-export default function parseDimacs(input) {
+export function parseDimacs(input) {
     const lines = input
         .split('\n')
         .map((line) => line.trim())
@@ -35,5 +33,3 @@ export default function parseDimacs(input) {
 
     return { numVariables, numClauses, clauses };
 }
-
-export { parseDimacs };
