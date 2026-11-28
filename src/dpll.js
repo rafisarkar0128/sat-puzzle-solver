@@ -44,28 +44,76 @@ function evaluateFormula(clauses, assignment) {
 }
 
 /**
+ * Scans clauses for unit literals (clauses with only one unassigned variable).
+ * @param {Array<Array<number>>} clauses - The CNF formula.
+ * @param {Object} assignment - Current variable assignments (e.g., {1: true}).
+ * @returns {Object|null} Returns the new assignment if a unit is found, or null if no units exist.
+ */
+function unitPropagate(clauses, assignment) {
+    for (const clause of clauses) {
+        let unassignedLiteral = null;
+        let unassignedCount = 0;
+        let clauseSatisfied = false;
+
+        for (const literal of clause) {
+            const varNum = Math.abs(literal);
+            const isNegated = literal < 0;
+            const varValue = assignment[varNum];
+
+            if (varValue !== undefined) {
+                const literalValue = isNegated ? !varValue : varValue;
+                if (literalValue === true) {
+                    clauseSatisfied = true;
+                    break;
+                }
+            } else {
+                unassignedCount++;
+                unassignedLiteral = literal;
+            }
+        }
+
+        // If the clause is not satisfied and has exactly 1 unassigned literal, we found a unit!
+        if (!clauseSatisfied && unassignedCount === 1) {
+            const varNum = Math.abs(unassignedLiteral);
+            const isNegated = unassignedLiteral < 0;
+
+            // We must assign this variable to make the literal True
+            const newValue = isNegated ? false : true;
+
+            return { ...assignment, [varNum]: newValue };
+        }
+    }
+    return null; // No unit clauses found
+}
+
+/**
  * The DPLL (Davis-Putnam-Logemann-Loveland) Algorithm.
  * @param {Array<Array<number>>} clauses - The CNF formula.
  * @param {Object} assignment - Current variable assignments (e.g., {1: true}).
  * @returns {Object|null} A satisfying assignment, or null if unsatisfiable.
  */
 export function dpll(clauses, assignment = {}) {
-    // 1. Evaluate the current state of the formula
+    // Check if done
     const evalResult = evaluateFormula(clauses, assignment);
     if (evalResult === true) {
-        // --- THE FIX: Fill in unassigned variables to make a complete assignment ---
+        // Fill in remaining unassigned vars
         const fullAssignment = { ...assignment };
         const allVars = new Set(clauses.flat().map(Math.abs));
         for (const v of allVars) {
-            if (fullAssignment[v] === undefined) {
-                fullAssignment[v] = false; // Default to false
-            }
+            if (fullAssignment[v] === undefined) fullAssignment[v] = false;
         }
         return fullAssignment;
     }
-    if (evalResult === false) return null; // Dead end, backtrack.
+    if (evalResult === false) return null;
 
-    // 2. Find the next unassigned variable
+    // UNIT PROPAGATION (The Magic Step)
+    const propagatedAssignment = unitPropagate(clauses, assignment);
+    if (propagatedAssignment) {
+        // If we found a unit, we don't branch! We just recurse with the forced assignment.
+        return dpll(clauses, propagatedAssignment);
+    }
+
+    // Branching (Only happens if no units were found)
     let unassignedVar = null;
     const allVars = new Set(clauses.flat().map(Math.abs));
 
@@ -78,12 +126,12 @@ export function dpll(clauses, assignment = {}) {
 
     if (unassignedVar === null) return null;
 
-    // 3. Branching: Try assigning the variable to True
+    // Branching: Try assigning the variable to True
     const assignmentTrue = { ...assignment, [unassignedVar]: true };
     const resultTrue = dpll(clauses, assignmentTrue);
     if (resultTrue) return resultTrue;
 
-    // 4. Backtracking: If True didn't work, try assigning it to False
+    // Backtracking: If True didn't work, try assigning it to False
     const assignmentFalse = { ...assignment, [unassignedVar]: false };
     const resultFalse = dpll(clauses, assignmentFalse);
     if (resultFalse) return resultFalse;

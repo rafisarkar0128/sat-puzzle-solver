@@ -5,7 +5,7 @@ A visual Boolean Satisfiability (SAT) Solver developed as part of the **CSE173 -
 ## 🧪 Project Status
 
 > **🚧 Active Development (Phase 1: Core Logic)** 🚧
-> _The DIMACS parser and brute-force validation engine are fully implemented and working via CLI. The core DPLL algorithm, Web Worker integration, and C++ performance benchmark are currently in development._
+> _The DIMACS parser, brute-force validation engine, and the core DPLL algorithm with Unit Propagation are fully implemented and working via CLI. Web Worker integration, Pure Literal Elimination, and the C++ benchmark are currently in development._
 
 ## 🎯 Project Goals & Scope
 
@@ -67,7 +67,8 @@ sat-puzzle-solver/
 │   └── Makefile
 ├── tests/                # DIMACS test cases (.cnf files)
 │   ├── sample.cnf        # Basic 3-variable test
-│   └── sample2.cnf       # 2-variable unique solution test
+│   ├── sample2.cnf       # 2-variable unique solution test
+│   └── benchmark.cnf     # 10-variable benchmark test (chain)
 ├── docs/                 # Documentation and algorithm explanations
 ├── package.json          # Project metadata and dependencies
 ├── pnpm-lock.yaml        # Locked dependency versions
@@ -89,8 +90,9 @@ Given the tight schedule here is our focused, week-by-week execution plan:
     - [x] Begin DPLL algorithm implementation in JavaScript.
     - [ ] Wire up the Web Worker to connect the UI to the Core.
 - **Week 3 (Nov 30 - Dec 6): Algorithm Polish & Testing**
-    - [ ] Implement Unit Propagation and Pure Literal Elimination in DPLL.
-    - [ ] Add backtracking logic.
+    - [x] Implement Unit Propagation in DPLL.
+    - [ ] Implement Pure Literal Elimination in DPLL.
+    - [ ] Add backtracking logic (Already implemented, but can refine).
     - [ ] Test against standard SATLIB benchmark files.
 - **Week 4 (Dec 7 - Dec 13): The C++ Shadow Build & UI Polish**
     - [ ] Port DPLL algorithm to C++.

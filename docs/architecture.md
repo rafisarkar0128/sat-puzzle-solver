@@ -1,7 +1,5 @@
 # Architecture Overview
 
-The SAT Puzzle Solver is built using a modular architecture to separate concerns.
-
 ## 1. Parsing (`src/parser.js`)
 
 Reads the DIMACS `.cnf` format and converts it into a JavaScript object containing the number of variables, the number of clauses, and an array of clauses.
@@ -12,7 +10,11 @@ A brute-force solver used for validation. It tests every possible combination of
 
 ## 3. DPLL Algorithm (`src/dpll.js`)
 
-The primary solver. It uses recursive backtracking, unit propagation, and pure literal elimination to drastically reduce the search space compared to brute force.
+The primary solver. It uses:
+
+- **Unit Propagation:** If a clause has only one unassigned literal, it is forced to `True`.
+- **Recursive Backtracking:** If a branch leads to a contradiction, the algorithm backtracks and tries the opposite assignment.
+  This drastically reduces the search space compared to brute force.
 
 ## 4. User Interface (`ui/`)
 
