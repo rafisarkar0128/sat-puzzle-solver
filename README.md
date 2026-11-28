@@ -4,8 +4,8 @@ A visual Boolean Satisfiability (SAT) Solver developed as part of the **CSE173 -
 
 ## 🧪 Project Status
 
-> **🚧 Active Development (Phase 1: Prototype)** 🚧
-> _This repository is currently in the initial setup and architecture phase. The core group implementation will be built in JavaScript, with a parallel C++ performance-rewrite scheduled for later in the semester._
+> **🚧 Active Development (Phase 1: Core Logic)** 🚧
+> _The DIMACS parser and brute-force validation engine are fully implemented and working via CLI. The core DPLL algorithm, Web Worker integration, and C++ performance benchmark are currently in development._
 
 ## 🎯 Project Goals & Scope
 
@@ -35,9 +35,12 @@ Our project is split into two distinct phases: a functional group prototype and 
 
 ### Phase 1: The Group Prototype
 
-- **Core Logic:** JavaScript (Node.js) for fast iteration and easier group collaboration.
-- **Frontend UI:** HTML5, CSS3, and Vanilla JavaScript (or React, pending team decision).
-- **Concurrency:** HTML5 **Web Workers** to run the solver in the background, preventing the browser from freezing during heavy recursion.
+- **Core Logic:** JavaScript (Node.js) using ES Modules.
+- **Package Manager:** `pnpm` for fast, disk-efficient dependency management.
+- **Code Formatting:** `Prettier` for consistent code style.
+- **CLI Output:** `Chalk` for readable terminal logs during testing.
+- **Frontend UI:** HTML5, CSS3, and Vanilla JavaScript.
+- **Concurrency:** HTML5 **Web Workers** to run the solver in the background.
 - **Data Format:** Standard DIMACS CNF (`.cnf` files).
 
 ### Phase 2: The Performance Experiment (Shadow Build)
@@ -45,28 +48,30 @@ Our project is split into two distinct phases: a functional group prototype and 
 - **Core Logic:** C++ compiled with `g++` to demonstrate low-level memory management and execution speed.
 - **Benchmarking:** We will run identical `.cnf` files through both the JS Web Worker and the C++ engine to record and visualize the time complexity differences.
 
-### 🗂️ Planned Folder Structure
-
-To keep the repository organized, we will adhere to the following structure:
+### 🗂️ Current Folder Structure
 
 ```text
 sat-puzzle-solver/
 ├── src/                  # Core solver logic (JavaScript)
+│   ├── main.js           # CLI entry point for testing
 │   ├── parser.js         # DIMACS CNF file parser
-│   ├── dpll.js           # DPLL algorithm implementation
-│   └── evaluator.js      # Boolean logic evaluation
-├── ui/                   # Frontend interface
-│   ├── index.html        # Main UI layout
-│   ├── style.css         # Styling
-│   └── app.js            # Web Worker integration & UI logic
+│   ├── evaluator.js      # Brute-force boolean logic evaluation
+│   └── dpll.js           # DPLL algorithm implementation (In Progress)
+├── ui/                   # Frontend interface (In Progress)
+│   ├── index.html
+│   ├── style.css
+│   └── app.js
 ├── cpp-engine/           # (Phase 2) High-performance C++ Solver
-│   ├── main.cpp          # C++ DPLL implementation
-│   └── Makefile          # Build instructions
+│   ├── main.cpp
+│   └── Makefile
 ├── tests/                # DIMACS test cases (.cnf files)
-├── docs/                 # Additional documentation and algorithm explanations
-├── README.md             # Project overview (This file)
-├── LICENSE               # MIT License
-└── .gitignore            # Node.js and C++ ignore rules
+│   └── sample.cnf
+├── docs/                 # Documentation and algorithm explanations
+├── package.json          # Project metadata and dependencies
+├── pnpm-lock.yaml        # Locked dependency versions
+├── README.md
+├── LICENSE
+└── .gitignore
 ```
 
 ## 🗺️ Development Roadmap (Target Deadline: Dec 20)
@@ -75,10 +80,10 @@ Given the tight schedule here is our focused, week-by-week execution plan:
 
 - **Week 1 (Nov 16 - Nov 22): Setup & Foundation**
     - [x] Initialize GitHub repo, licenses, and folder structure.
-    - [ ] Implement DIMACS `.cnf` parser (Read file, parse variables, and clauses).
+    - [x] Implement DIMACS `.cnf` parser (Read file, parse variables, and clauses).
     - [ ] Build basic UI skeleton (Input box, display area, Solve button).
 - **Week 2 (Nov 23 - Nov 29): The Brute Force & DPLL Core**
-    - [ ] Implement brute-force solver (to validate parser).
+    - [x] Implement brute-force solver (to validate parser).
     - [ ] Begin DPLL algorithm implementation in JavaScript.
     - [ ] Wire up the Web Worker to connect the UI to the Core.
 - **Week 3 (Nov 30 - Dec 6): Algorithm Polish & Testing**
@@ -108,7 +113,7 @@ _Note: The project is currently in active development. Full installation instruc
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) (v18 or higher)
+- [Node.js](https://nodejs.org/) (v24 LTS or higher)
 - [Git](https://git-scm.com/)
 - _(Optional for C++ engine)_ GCC / G++ Compiler
 
@@ -121,8 +126,8 @@ git clone https://github.com/rafisarkar0128/sat-puzzle-solver.git
 # Navigate into the directory
 cd sat-puzzle-solver
 
-# (Coming soon) Install dependencies
-# npm install
+# Install dependencies
+pnpm install # or npm install if you prefer
 ```
 
 ## 📚 References & Resources
