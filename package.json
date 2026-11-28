@@ -1,0 +1,25 @@
+{
+    "name": "sat-puzzle-solver",
+    "version": "1.0.0-snapshot.0",
+    "description": "A SAT puzzle solver that uses a SAT solver to solve puzzles.",
+    "type": "module",
+    "main": "src/main.js",
+    "scripts": {
+        "test": "echo \"Error: no test specified\" && exit 1",
+        "start": "node src/main.js"
+    },
+    "keywords": [],
+    "author": "rafisarkar0128",
+    "license": "MIT",
+    "devEngines": {
+        "packageManager": {
+            "name": "pnpm",
+            "version": "12.23.0",
+            "onFail": "download"
+        }
+    },
+    "packageManager": "pnpm@12.23.0",
+    "dependencies": {
+        "chalk": "^6.0.1"
+    }
+}
