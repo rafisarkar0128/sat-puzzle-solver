@@ -56,3 +56,13 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+# =========================
+# Miscellaneous
+# =========================
+*.log
+*.txt
+archive*
+*.zip
+*.tar.gz
+*backup*

@@ -1,1 +1,92 @@
-// TODO: Implement DPLL algorithm
+/**
+ * Evaluates the current state of the CNF formula.
+ * @param {Array<Array<number>>} clauses
+ * @param {Object} assignment
+ * @returns {boolean|null} true if satisfied, false if contradiction, null if incomplete.
+ */
+function evaluateFormula(clauses, assignment) {
+    let allClausesSatisfied = true;
+
+    for (const clause of clauses) {
+        let clauseSatisfied = false;
+        let hasUnassigned = false;
+
+        for (const literal of clause) {
+            const varNum = Math.abs(literal);
+            const isNegated = literal < 0;
+            const varValue = assignment[varNum];
+
+            // If the variable isn't assigned yet, we can't evaluate this literal
+            if (varValue === undefined) {
+                hasUnassigned = true;
+                continue;
+            }
+
+            // Check if the literal is true given the current assignment
+            const literalValue = isNegated ? !varValue : varValue;
+            if (literalValue === true) {
+                clauseSatisfied = true;
+                break; // This clause is satisfied, move to the next one
+            }
+        }
+
+        // If the clause isn't satisfied, check if it's a dead end or just incomplete
+        if (!clauseSatisfied) {
+            if (!hasUnassigned) {
+                return false; // Contradiction! Every literal in this clause is false.
+            }
+            allClausesSatisfied = false;
+        }
+    }
+
+    // If every clause is satisfied, we found a solution!
+    return allClausesSatisfied ? true : null;
+}
+
+/**
+ * The DPLL (Davis-Putnam-Logemann-Loveland) Algorithm.
+ * @param {Array<Array<number>>} clauses - The CNF formula.
+ * @param {Object} assignment - Current variable assignments (e.g., {1: true}).
+ * @returns {Object|null} A satisfying assignment, or null if unsatisfiable.
+ */
+export function dpll(clauses, assignment = {}) {
+    // 1. Evaluate the current state of the formula
+    const evalResult = evaluateFormula(clauses, assignment);
+    if (evalResult === true) {
+        // --- THE FIX: Fill in unassigned variables to make a complete assignment ---
+        const fullAssignment = { ...assignment };
+        const allVars = new Set(clauses.flat().map(Math.abs));
+        for (const v of allVars) {
+            if (fullAssignment[v] === undefined) {
+                fullAssignment[v] = false; // Default to false
+            }
+        }
+        return fullAssignment;
+    }
+    if (evalResult === false) return null; // Dead end, backtrack.
+
+    // 2. Find the next unassigned variable
+    let unassignedVar = null;
+    const allVars = new Set(clauses.flat().map(Math.abs));
+
+    for (const v of allVars) {
+        if (assignment[v] === undefined) {
+            unassignedVar = v;
+            break;
+        }
+    }
+
+    if (unassignedVar === null) return null;
+
+    // 3. Branching: Try assigning the variable to True
+    const assignmentTrue = { ...assignment, [unassignedVar]: true };
+    const resultTrue = dpll(clauses, assignmentTrue);
+    if (resultTrue) return resultTrue;
+
+    // 4. Backtracking: If True didn't work, try assigning it to False
+    const assignmentFalse = { ...assignment, [unassignedVar]: false };
+    const resultFalse = dpll(clauses, assignmentFalse);
+    if (resultFalse) return resultFalse;
+
+    return null;
+}

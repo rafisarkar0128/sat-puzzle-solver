@@ -42,6 +42,7 @@ Our project is split into two distinct phases: a functional group prototype and 
 - **Frontend UI:** HTML5, CSS3, and Vanilla JavaScript.
 - **Concurrency:** HTML5 **Web Workers** to run the solver in the background.
 - **Data Format:** Standard DIMACS CNF (`.cnf` files).
+- **CLI Architecture:** Accepts file paths via command-line arguments (`process.argv`) with built-in validation and error handling.
 
 ### Phase 2: The Performance Experiment (Shadow Build)
 
@@ -56,7 +57,7 @@ sat-puzzle-solver/
 │   ├── main.js           # CLI entry point for testing
 │   ├── parser.js         # DIMACS CNF file parser
 │   ├── evaluator.js      # Brute-force boolean logic evaluation
-│   └── dpll.js           # DPLL algorithm implementation (In Progress)
+│   └── dpll.js           # DPLL algorithm implementation
 ├── ui/                   # Frontend interface (In Progress)
 │   ├── index.html
 │   ├── style.css
@@ -65,7 +66,8 @@ sat-puzzle-solver/
 │   ├── main.cpp
 │   └── Makefile
 ├── tests/                # DIMACS test cases (.cnf files)
-│   └── sample.cnf
+│   ├── sample.cnf        # Basic 3-variable test
+│   └── sample2.cnf       # 2-variable unique solution test
 ├── docs/                 # Documentation and algorithm explanations
 ├── package.json          # Project metadata and dependencies
 ├── pnpm-lock.yaml        # Locked dependency versions
@@ -84,7 +86,7 @@ Given the tight schedule here is our focused, week-by-week execution plan:
     - [ ] Build basic UI skeleton (Input box, display area, Solve button).
 - **Week 2 (Nov 23 - Nov 29): The Brute Force & DPLL Core**
     - [x] Implement brute-force solver (to validate parser).
-    - [ ] Begin DPLL algorithm implementation in JavaScript.
+    - [x] Begin DPLL algorithm implementation in JavaScript.
     - [ ] Wire up the Web Worker to connect the UI to the Core.
 - **Week 3 (Nov 30 - Dec 6): Algorithm Polish & Testing**
     - [ ] Implement Unit Propagation and Pure Literal Elimination in DPLL.
@@ -128,6 +130,28 @@ cd sat-puzzle-solver
 
 # Install dependencies
 pnpm install # or npm install if you prefer
+```
+
+### Usage
+
+```bash
+# Run the solver with a DIMACS CNF file
+node src/main.js path/to/your/file.cnf
+
+# Simpler option: Use the provided sample test case
+node src/main.js tests/sample.cnf
+
+# Optionally, you can use pnpm.
+pnpm start path/to/your/file.cnf
+```
+
+### Testing
+
+_Nothing is implemented yet._
+
+```bash
+# Run the test suite (if implemented)
+pnpm test
 ```
 
 ## 📚 References & Resources
