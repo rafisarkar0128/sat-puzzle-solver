@@ -87,6 +87,49 @@ function unitPropagate(clauses, assignment) {
 }
 
 /**
+ * Scans the formula for pure literals.
+ * A pure literal is a variable that appears only positive OR only negative.
+ * Returns a new assignment object with the pure variables set.
+ */
+function pureLiteralElimination(clauses, assignment) {
+    const positiveVars = new Set();
+    const negativeVars = new Set();
+
+    // 1. Collect all variables that appear positive and negative
+    for (const clause of clauses) {
+        for (const literal of clause) {
+            const varNum = Math.abs(literal);
+
+            // Skip variables that are already assigned
+            if (assignment[varNum] !== undefined) continue;
+
+            if (literal > 0) positiveVars.add(varNum);
+            else negativeVars.add(varNum);
+        }
+    }
+
+    // 2. Find pure variables (in one set, but not the other)
+    let newAssignment = { ...assignment };
+    let foundPure = false;
+
+    for (const v of positiveVars) {
+        if (!negativeVars.has(v)) {
+            newAssignment[v] = true;
+            foundPure = true;
+        }
+    }
+
+    for (const v of negativeVars) {
+        if (!positiveVars.has(v)) {
+            newAssignment[v] = false;
+            foundPure = true;
+        }
+    }
+
+    return foundPure ? newAssignment : null;
+}
+
+/**
  * The DPLL (Davis-Putnam-Logemann-Loveland) Algorithm.
  * @param {Array<Array<number>>} clauses - The CNF formula.
  * @param {Object} assignment - Current variable assignments (e.g., {1: true}).
@@ -111,6 +154,12 @@ export function dpll(clauses, assignment = {}) {
     if (propagatedAssignment) {
         // If we found a unit, we don't branch! We just recurse with the forced assignment.
         return dpll(clauses, propagatedAssignment);
+    }
+
+    // PURE LITERAL ELIMINATION (NEW!)
+    const pureAssignment = pureLiteralElimination(clauses, assignment);
+    if (pureAssignment) {
+        return dpll(clauses, pureAssignment);
     }
 
     // Branching (Only happens if no units were found)
