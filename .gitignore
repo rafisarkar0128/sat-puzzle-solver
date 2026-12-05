@@ -36,7 +36,7 @@ coverage/
 *.out
 calculator
 sat-solver
-cpp-engine/main
+c-engine/sat-solver
 
 # =========================
 # Environment Variables

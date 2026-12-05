@@ -1,0 +1,12 @@
+CC = gcc
+CFLAGS = -Wall -Wextra -O3 -std=c11
+TARGET = sat-solver
+SRC = main.c
+
+all: $(TARGET)
+
+$(TARGET): $(SRC)
+	$(CC) $(CFLAGS) -o $(TARGET) $(SRC) -lm
+
+clean:
+	rm -f $(TARGET)
