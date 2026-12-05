@@ -66,3 +66,11 @@ archive*
 *.zip
 *.tar.gz
 *backup*
+*debug*
+
+# =========================
+# Test Files
+# =========================
+tests/uf20.91/
+tests/uf50.218/
+tests/uuf50.218/

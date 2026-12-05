@@ -8,25 +8,37 @@ export function parseDimacs(input) {
         .split('\n')
         .map((line) => line.trim())
         .filter((line) => line.length > 0);
+
     const clauses = [];
     let numVariables = 0;
     let numClauses = 0;
 
     for (const line of lines) {
-        if (line.startsWith('c') || line === '') {
-            // Comment or empty line, ignore
+        // 1. Skip comments
+        if (line.startsWith('c')) {
             continue;
-        } else if (line.startsWith('p')) {
-            // Problem line
-            const parts = line.split(' ');
+        }
+
+        // 2. Handle the header (p cnf X Y)
+        if (line.startsWith('p')) {
+            // Split by ANY whitespace (spaces, tabs, multiple spaces)
+            const parts = line.split(/\s+/);
             numVariables = parseInt(parts[2], 10);
             numClauses = parseInt(parts[3], 10);
-        } else {
-            // Clause line
-            const literals = line
-                .split(' ')
-                .map(Number)
-                .filter((n) => n !== 0);
+            continue;
+        }
+
+        // 3. Skip the % character and stray 0 at the end
+        if (line.startsWith('%')) {
+            continue;
+        }
+
+        // 4. Handle the clauses
+        // Split by any whitespace
+        const tokens = line.split(/\s+/);
+        const literals = tokens.map(Number).filter((n) => !isNaN(n) && n !== 0); // Filter out NaNs and zeros
+
+        if (literals.length > 0) {
             clauses.push(literals);
         }
     }
