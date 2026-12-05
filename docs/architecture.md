@@ -13,8 +13,10 @@ A brute-force solver used for validation. It tests every possible combination of
 The primary solver. It uses:
 
 - **Unit Propagation:** If a clause has only one unassigned literal, it is forced to `True`.
+- **Pure Literal Elimination:** If a variable appears only as positive (or only as negative) in the formula, it is assigned the value that makes it `True`.
 - **Recursive Backtracking:** If a branch leads to a contradiction, the algorithm backtracks and tries the opposite assignment.
-  This drastically reduces the search space compared to brute force.
+
+This drastically reduces the search space compared to brute force.
 
 ## 4. User Interface (`ui/`)
 

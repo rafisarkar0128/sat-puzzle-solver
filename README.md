@@ -5,7 +5,7 @@ A visual Boolean Satisfiability (SAT) Solver developed as part of the **CSE173 -
 ## 🧪 Project Status
 
 > **🚧 Active Development (Phase 1: Core Logic)** 🚧
-> _The DIMACS parser, brute-force validation engine, and the core DPLL algorithm with Unit Propagation are fully implemented and working via CLI. Web Worker integration, Pure Literal Elimination, and the C++ benchmark are currently in development._
+> _The DIMACS parser, brute-force validation engine, and the core DPLL algorithm (with Unit Propagation and Pure Literal Elimination) are fully implemented and passing SATLIB benchmarks via CLI. Web Worker integration and the C++ benchmark are currently in development._
 
 ## 🎯 Project Goals & Scope
 
@@ -91,9 +91,9 @@ Given the tight schedule here is our focused, week-by-week execution plan:
     - [ ] Wire up the Web Worker to connect the UI to the Core.
 - **Week 3 (Nov 30 - Dec 6): Algorithm Polish & Testing**
     - [x] Implement Unit Propagation in DPLL.
-    - [ ] Implement Pure Literal Elimination in DPLL.
-    - [ ] Add backtracking logic (Already implemented, but can refine).
-    - [ ] Test against standard SATLIB benchmark files.
+    - [x] Implement Pure Literal Elimination in DPLL.
+    - [x] Add backtracking logic (Already implemented, but can refine).
+    - [x] Test against standard SATLIB benchmark files.
 - **Week 4 (Dec 7 - Dec 13): The C++ Shadow Build & UI Polish**
     - [ ] Port DPLL algorithm to C++.
     - [ ] Benchmark JS vs C++ solver times.
@@ -137,14 +137,14 @@ pnpm install # or npm install if you prefer
 ### Usage
 
 ```bash
-# Run the solver with a DIMACS CNF file
+# Run the solver with a DIMACS CNF file (runs both solvers)
 node src/main.js path/to/your/file.cnf
 
-# Simpler option: Use the provided sample test case
-node src/main.js tests/sample.cnf
+# Run only DPLL with the live timer enabled
+node src/main.js --dpll --timer ./tests/satlib_50vars_sat.cnf
 
-# Optionally, you can use pnpm.
-pnpm start path/to/your/file.cnf
+# Show the full variable assignment (no truncation)
+node src/main.js --dpll --full ./tests/satlib_50vars_sat.cnf
 ```
 
 ### Testing
