@@ -128,7 +128,7 @@ Given the tight schedule here is our focused, week-by-week execution plan:
     - [ ] Benchmark JS vs C solver times.
     - [ ] (Stretch Goal) Finalize UI visualizations (show variable assignments clearly).
 - **Week 5 (Dec 14 - Dec 19): Documentation & Final Submission**
-    - [ ] Write final report and architecture docs.
+    - [ ] Write final report and architecture docs. (Partially done)
     - [ ] Record demo video / prepare final presentation.
     - [ ] Clean up GitHub commits and submit!
 
@@ -257,10 +257,25 @@ make clean # or rm sat-solver
 
 ### 📖 Project Documentation
 
-> [!NOTE]
-> There will be dedicated documentation for the DPLL algorithm, including pseudocode, flowcharts, and complexity analysis, in the `docs/` folder. This will be updated as the project progresses.
-
+- [Documentation Home](./docs/index.md)
 - [Architecture Overview](./docs/architecture.md)
+
+#### Theory
+
+- [Propositional Logic and CNF](./docs/theory/propositional-logic-and-cnf.md)
+- [Truth Tables and Brute Force](./docs/theory/truth-tables-and-brute-force.md)
+- [The DPLL Algorithm](./docs/theory/dpll-algorithm.md)
+
+#### Implementation
+
+- [The DIMACS Format](./docs/implementation/dimacs-format.md)
+- [JavaScript DPLL Walkthrough](./docs/implementation/js-dpll-walkthrough.md)
+- [C Engine Architecture](./docs/implementation/c-engine-architecture.md)
+- [C Memory Safety](./docs/implementation/c-memory-safety.md)
+
+#### Benchmarks
+
+- [Performance Analysis](./docs/benchmarks/benchmarking.md)
 
 > [!TIP]
 > For a deeper dive into modern SAT solving, see the [Handbook of Satisfiability](https://www.iospress.com/catalog/books/handbook-of-satisfiability) (Biere et al.) or the [MiniSat](http://minisat.se/) solver source code.
