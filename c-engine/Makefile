@@ -1,7 +1,7 @@
 CC = gcc
 CFLAGS = -Wall -Wextra -O3 -std=c11
 TARGET = sat-solver
-SRC = main.c
+SRC = main.c parser.c structures.c
 
 all: $(TARGET)
 
