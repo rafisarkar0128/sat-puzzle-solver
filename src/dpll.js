@@ -1,189 +1,214 @@
 /**
+ * Implementation of the DPLL algorithm for solving SAT problems.
+ * Details of the algorithm can be found in the docs/theory/dpll-algorithm.md
+ */
+
+/**
+ * @typedef {Object<number, boolean>} AssignmentObject - A mapping of variable numbers to their boolean assignments.
+ * @property {number} key - The variable number.
+ * @property {boolean} value - The assigned boolean value (true or false).
+ */
+
+/**
  * Evaluates the current state of the CNF formula.
- * @param {Array<Array<number>>} clauses
- * @param {Object} assignment
+ * @param {Array<Array<number>>} clauses - The clauses of the CNF formula.
+ * @param {AssignmentObject} assignment - The current assignment of variables (e.g., {1: true}).
  * @returns {boolean|null} true if satisfied, false if contradiction, null if incomplete.
  */
 function evaluateFormula(clauses, assignment) {
-    let allClausesSatisfied = true;
+    let allSatisfied = true;
 
     for (const clause of clauses) {
-        let clauseSatisfied = false;
+        // An empty clause represents the constant FALSE
+        if (clause.length === 0) return false;
+
+        let satisfied = false;
         let hasUnassigned = false;
 
         for (const literal of clause) {
             const varNum = Math.abs(literal);
-            const isNegated = literal < 0;
             const varValue = assignment[varNum];
 
-            // If the variable isn't assigned yet, we can't evaluate this literal
             if (varValue === undefined) {
                 hasUnassigned = true;
                 continue;
             }
 
-            // Check if the literal is true given the current assignment
-            const literalValue = isNegated ? !varValue : varValue;
-            if (literalValue === true) {
-                clauseSatisfied = true;
-                break; // This clause is satisfied, move to the next one
+            if ((literal < 0 ? !varValue : varValue) === true) {
+                satisfied = true;
+                break;
             }
         }
 
-        // If the clause isn't satisfied, check if it's a dead end or just incomplete
-        if (!clauseSatisfied) {
-            if (!hasUnassigned) {
-                return false; // Contradiction! Every literal in this clause is false.
-            }
-            allClausesSatisfied = false;
+        if (!satisfied) {
+            if (!hasUnassigned) return false;
+            allSatisfied = false;
         }
     }
 
-    // If every clause is satisfied, we found a solution!
-    return allClausesSatisfied ? true : null;
+    return allSatisfied ? true : null;
 }
 
 /**
  * Scans clauses for unit literals (clauses with only one unassigned variable).
+ * @description Applies forced assignments to a fixpoint in one pass, instead of
+ * returning after a single unit and making the caller re-scan everything.
  * @param {Array<Array<number>>} clauses - The CNF formula.
- * @param {Object} assignment - Current variable assignments (e.g., {1: true}).
+ * @param {AssignmentObject} assignment - Current variable assignments (e.g., {1: true}).
  * @returns {Object|null} Returns the new assignment if a unit is found, or null if no units exist.
  */
 function unitPropagate(clauses, assignment) {
+    let current = assignment;
+    let changed = true;
+
+    while (changed) {
+        changed = false; // Reset the changed flag for this iteration
+
+        for (const clause of clauses) {
+            let satisfied = false;
+            let unassignedLiteral = null;
+            let unassignedCount = 0;
+
+            for (const literal of clause) {
+                const varNum = Math.abs(literal);
+                const varValue = current[varNum];
+
+                if (varValue !== undefined) {
+                    // If the variable is assigned, check if it satisfies the clause
+                    if ((literal < 0 ? !varValue : varValue) === true) {
+                        // Clause is satisfied, no need to check further
+                        satisfied = true;
+                        break;
+                    }
+                } else {
+                    // We found an unassigned literal and increment the count
+                    unassignedCount++;
+                    unassignedLiteral = literal;
+                }
+            }
+
+            // If the clause is not satisfied and there's exactly one unassigned literal,
+            if (!satisfied && unassignedCount === 1) {
+                // Assign the unassigned literal to satisfy the clause
+                const v = Math.abs(unassignedLiteral);
+                current = { ...current, [v]: unassignedLiteral > 0 };
+                changed = true; // Mark that a change has occurred, so we need to re-scan the clauses
+            }
+        }
+    }
+
+    // If no changes were made in the last iteration, return null to indicate no unit propagation was possible
+    return current === assignment ? null : current;
+}
+
+/**
+ * Eliminates pure literals from the formula.
+ * @description A variable appearing with only one polarity across unsatisfied clauses can be fixed outright.
+ * @param {Array<Array<number>>} clauses - The CNF formula.
+ * @param {AssignmentObject} assignment - Current variable assignments (e.g., {1: true}).
+ * @returns {Object|null} Returns the new assignment if a pure literal is found, or null if no pure literals exist.
+ */
+function pureLiteralElimination(clauses, assignment) {
+    /** @type {Set<number>} */
+    const positive = new Set();
+    /** @type {Set<number>} */
+    const negative = new Set();
+
     for (const clause of clauses) {
-        let unassignedLiteral = null;
-        let unassignedCount = 0;
-        let clauseSatisfied = false;
+        let satisfied = false;
 
         for (const literal of clause) {
             const varNum = Math.abs(literal);
-            const isNegated = literal < 0;
             const varValue = assignment[varNum];
 
-            if (varValue !== undefined) {
-                const literalValue = isNegated ? !varValue : varValue;
-                if (literalValue === true) {
-                    clauseSatisfied = true;
-                    break;
-                }
-            } else {
-                unassignedCount++;
-                unassignedLiteral = literal;
+            // If the variable is already assigned, check if it satisfies the clause
+            if (varValue !== undefined && (literal < 0 ? !varValue : varValue) === true) {
+                satisfied = true;
+                break;
             }
         }
 
-        // If the clause is not satisfied and has exactly 1 unassigned literal, we found a unit!
-        if (!clauseSatisfied && unassignedCount === 1) {
-            const varNum = Math.abs(unassignedLiteral);
-            const isNegated = unassignedLiteral < 0;
+        // If the clause is satisfied, we skip it for pure literal analysis (everything afterwards is irrelevant)
+        if (satisfied) continue;
 
-            // We must assign this variable to make the literal True
-            const newValue = isNegated ? false : true;
-
-            return { ...assignment, [varNum]: newValue };
-        }
-    }
-    return null; // No unit clauses found
-}
-
-/**
- * Scans the formula for pure literals.
- * A pure literal is a variable that appears only positive OR only negative.
- * Returns a new assignment object with the pure variables set.
- */
-function pureLiteralElimination(clauses, assignment) {
-    const positiveVars = new Set();
-    const negativeVars = new Set();
-
-    // 1. Collect all variables that appear positive and negative
-    for (const clause of clauses) {
+        // If the clause is not satisfied, we check for unassigned literals to determine purity
         for (const literal of clause) {
             const varNum = Math.abs(literal);
-
-            // Skip variables that are already assigned
+            // If the variable is already assigned, we skip it
             if (assignment[varNum] !== undefined) continue;
-
-            if (literal > 0) positiveVars.add(varNum);
-            else negativeVars.add(varNum);
+            // else add the variable to the appropriate set based on its polarity
+            (literal > 0 ? positive : negative).add(varNum);
         }
     }
 
-    // 2. Find pure variables (in one set, but not the other)
-    let newAssignment = { ...assignment };
-    let foundPure = false;
+    let next = null;
 
-    for (const v of positiveVars) {
-        if (!negativeVars.has(v)) {
-            newAssignment[v] = true;
-            foundPure = true;
+    // 1. Check for pure literals in the positive set
+    for (const v of positive) {
+        // for each variable in the positive set, if it is not in the negative set, it is a pure literal
+        if (!negative.has(v)) {
+            // A nullish assignment used. similar to:
+            // next = next ? next :  { ...assignment };
+            // next[v] = true;
+            (next ??= { ...assignment })[v] = true;
         }
     }
 
-    for (const v of negativeVars) {
-        if (!positiveVars.has(v)) {
-            newAssignment[v] = false;
-            foundPure = true;
-        }
-    }
+    // 2. Check for pure literals in the negative set (Same logic as above, but for negative polarity)
+    for (const v of negative) if (!positive.has(v)) (next ??= { ...assignment })[v] = false;
 
-    return foundPure ? newAssignment : null;
+    // If no pure literals were found, return null to indicate no changes were made (simply cause we set next as null)
+    return next;
 }
 
 /**
- * The DPLL (Davis-Putnam-Logemann-Loveland) Algorithm.
- * @param {Array<Array<number>>} clauses - The CNF formula.
- * @param {Object} assignment - Current variable assignments (e.g., {1: true}).
- * @returns {Object|null} A satisfying assignment, or null if unsatisfiable.
- */
-export function dpll(clauses, assignment = {}) {
-    // Check if done
+ * DPLL algorithm implementation.
+ * @description A recursive backtracking algorithm that applies unit propagation and pure literal elimination.
+ * @param {Array<Array<number>>} clauses - from the parser,
+ * an Array of an Array of integers representing the CNF formula.
+ * @param {number} numVariables - from the DIMACS header,
+ * number of variables in the formula.
+ * @param {AssignmentObject} [assignment] - Current variable assignments (e.g., {1: true}). (Optional, defaults to an empty object)
+ * @returns {AssignmentObject|null} a satisfying instance of the assignment object, or null if UNSAT */
+export function dpll(clauses, numVariables, assignment = {}) {
+    // 1. Evaluate the current assignment against the clauses to check for satisfaction or contradiction
     const evalResult = evaluateFormula(clauses, assignment);
-    if (evalResult === true) {
-        // Fill in remaining unassigned vars
-        const fullAssignment = { ...assignment };
-        const allVars = new Set(clauses.flat().map(Math.abs));
-        for (const v of allVars) {
-            if (fullAssignment[v] === undefined) fullAssignment[v] = false;
-        }
-        return fullAssignment;
-    }
+
+    // 2. If the evaluation returns false, it means there's a contradiction, so we return null (UNSAT)
     if (evalResult === false) return null;
 
-    // UNIT PROPAGATION (The Magic Step)
-    const propagatedAssignment = unitPropagate(clauses, assignment);
-    if (propagatedAssignment) {
-        // If we found a unit, we don't branch! We just recurse with the forced assignment.
-        return dpll(clauses, propagatedAssignment);
+    // 3. If the evaluation returns true, it means all clauses are satisfied, so we return the complete assignment (a brand new object)
+    if (evalResult === true) {
+        const full = { ...assignment };
+        for (let v = 1; v <= numVariables; v++) if (full[v] === undefined) full[v] = false;
+        return full;
     }
 
-    // PURE LITERAL ELIMINATION (NEW!)
-    const pureAssignment = pureLiteralElimination(clauses, assignment);
-    if (pureAssignment) {
-        return dpll(clauses, pureAssignment);
-    }
+    // 4. If the evaluation returns null, it means the formula is neither satisfied nor contradicted,
+    // so we proceed with DPLL steps and recursively call the function.
+    const propagated = unitPropagate(clauses, assignment);
+    if (propagated) return dpll(clauses, numVariables, propagated);
 
-    // Branching (Only happens if no units were found)
-    let unassignedVar = null;
-    const allVars = new Set(clauses.flat().map(Math.abs));
+    // 5. If unit propagation didn't yield any new assignments,
+    // we check for pure literals and apply pure literal elimination,
+    // and again do recursive call if we found any pure literals.
+    const pure = pureLiteralElimination(clauses, assignment);
+    if (pure) return dpll(clauses, numVariables, pure);
 
-    for (const v of allVars) {
+    // 6. If neither unit propagation nor pure literal elimination yielded any new assignments,
+    // we need to branch on an unassigned variable. We find the first unassigned variable
+    // and recursively call DPLL for both true and false assignments of that variable.
+    let branchVar = null;
+    for (let v = 1; v <= numVariables; v++) {
         if (assignment[v] === undefined) {
-            unassignedVar = v;
+            branchVar = v;
             break;
         }
     }
+    if (branchVar === null) return null;
 
-    if (unassignedVar === null) return null;
-
-    // Branching: Try assigning the variable to True
-    const assignmentTrue = { ...assignment, [unassignedVar]: true };
-    const resultTrue = dpll(clauses, assignmentTrue);
-    if (resultTrue) return resultTrue;
-
-    // Backtracking: If True didn't work, try assigning it to False
-    const assignmentFalse = { ...assignment, [unassignedVar]: false };
-    const resultFalse = dpll(clauses, assignmentFalse);
-    if (resultFalse) return resultFalse;
-
-    return null;
+    return (
+        dpll(clauses, numVariables, { ...assignment, [branchVar]: true }) ??
+        dpll(clauses, numVariables, { ...assignment, [branchVar]: false })
+    );
 }

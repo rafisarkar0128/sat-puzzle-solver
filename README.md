@@ -4,8 +4,8 @@ A visual Boolean Satisfiability (SAT) Solver developed as part of the **CSE173 -
 
 ## 🧪 Project Status
 
-> **🚧 Active Development (Phase 1: Core Logic)** 🚧
-> _The DIMACS parser, brute-force validation engine, and the core DPLL algorithm (with Unit Propagation and Pure Literal Elimination) are fully implemented and passing SATLIB benchmarks via CLI. **The C engine parser is now working and will be modularized into separate files (`parser.c`, `dpll.c`) in the next phase.** Web Worker integration is currently in development._
+> **🚧 Active Development (Phase 1.5: Refinement & C Engine)** 🚧
+> _The JavaScript core logic (DIMACS parser, brute-force evaluator, and DPLL with Unit Propagation + Pure Literal Elimination) is **fully complete and passing SATLIB benchmarks**. Current focus is on refining the documentation, finalizing the C engine parser, and preparing for the Web UI integration. The Web UI is a **stretch goal** and will be implemented if time permits._
 
 ## 🎯 Project Goals & Scope
 
@@ -20,6 +20,8 @@ The objective of this project is to design, implement, and visualize a Boolean S
     - Recursive Backtracking Search
 
 ### 2. The Visual Interface (Interactive)
+
+_(This is a **planned goal** and is subject to time constraints. The core CLI-based solver is the primary deliverable.)_
 
 - **User Input:** Provide a web-based interface where users can manually type in logic clauses or upload `.cnf` files.
 - **Visualization:** Display the step-by-step execution of the algorithm. Users should be able to see which variables are being assigned `True` or `False`, and watch the algorithm backtrack when it hits a contradiction.
@@ -50,11 +52,20 @@ Our project is split into two distinct phases: a functional group prototype and 
 ### Phase 2: The Performance Experiment (Shadow Build)
 
 - **Core Logic:** C compiled with `gcc -O3` to demonstrate low-level memory management and execution speed.
-- **Benchmarking:** We will run identical `.cnf` files through both the (Planned) JS Web Worker and the C engine to record and visualize the time complexity differences.
+- **Benchmarking:** We will run identical `.cnf` files through both the JavaScript CLI and the C engine to record and visualize the time complexity differences.
 
 > [!NOTE]
 > The C engine is currently a monolithic implementation with all logic in `main.c`. It will be modularized into separate files (`parser.c`, `dpll.c`) in the next phase to improve maintainability and readability.
-> Also there will be aggressive optimizations to keep the memory usages low and stuff like `<stdint.h>` will be used to reduce memory footprint. The C engine will also be benchmarked against the (Planned) JS Web Worker implementation to analyze performance differences.
+> Also there will be aggressive optimizations to keep the memory usages low and stuff like `<stdint.h>` will be used to reduce memory footprint. The C engine will be benchmarked directly against the JavaScript CLI implementation to analyze performance differences.
+
+## 📚 Learning Outcomes
+
+- **Algorithmic implementation:** Implementing the DPLL algorithm with Unit Propagation and Pure Literal Elimination.
+- **Low-level programming:** Writing a memory-efficient C engine to benchmark against the JavaScript implementation.
+- **File parsing:** Building a robust DIMACS CNF parser that handles real-world SATLIB benchmark files.
+- **CLI design:** Creating a modular command-line interface with argument parsing, live timers, and safety guards.
+- **Software architecture:** Structuring the codebase to separate the core logic, the CLI, and the (planned) UI.
+- **Documentation:** Writing clear, accessible technical documentation for complex algorithms.
 
 ### 🗂️ Current Folder Structure
 
@@ -65,7 +76,7 @@ sat-puzzle-solver/
 │   ├── parser.js               # DIMACS CNF file parser
 │   ├── evaluator.js            # Brute-force boolean logic evaluation
 │   └── dpll.js                 # DPLL algorithm implementation
-├── ui/                         # Frontend interface (In Progress, Still in Planning Phase)
+├── ui/                         # [Stretch Goal] Frontend interface (Pending time constraints)
 │   ├── index.html
 │   ├── style.css
 │   └── app.js
@@ -81,6 +92,7 @@ sat-puzzle-solver/
 │   ├── sample.cnf              # Basic 3-variable test
 │   ├── sample2.cnf             # 2-variable unique solution test
 │   ├── benchmark.cnf           # 10-variable benchmark test (chain)
+│   ├── empty_clause.cnf        # Empty line (with only 0) test file
 │   ├── satlib_50vars_sat.cnf   # SATLIB 50-variable (Satisfiable)
 │   ├── satlib_50vars_unsat.cnf # SATLIB 50-variable (Unsatisfiable)
 │   ├── uf20.91/                # Raw SATLIB 20-var dataset (Gitignored)
@@ -94,18 +106,18 @@ sat-puzzle-solver/
 └── .gitignore
 ```
 
-## 🗺️ Development Roadmap (Target Deadline: Dec 20)
+## 🗺️ Development Roadmap (Target Deadline: Dec 20, 2026)
 
 Given the tight schedule here is our focused, week-by-week execution plan:
 
 - **Week 1 (Nov 16 - Nov 22): Setup & Foundation**
     - [x] Initialize GitHub repo, licenses, and folder structure.
     - [x] Implement DIMACS `.cnf` parser (Read file, parse variables, and clauses).
-    - [ ] Build basic UI skeleton (Input box, display area, Solve button).
+    - [ ] (Stretch Goal) Build basic UI skeleton (Input box, display area, Solve button).
 - **Week 2 (Nov 23 - Nov 29): The Brute Force & DPLL Core**
     - [x] Implement brute-force solver (to validate parser).
     - [x] Begin DPLL algorithm implementation in JavaScript.
-    - [ ] Wire up the Web Worker to connect the UI to the Core.
+    - [ ] (Stretch Goal) Wire up the Web Worker to connect the UI to the Core.
 - **Week 3 (Nov 30 - Dec 6): Algorithm Polish & Testing**
     - [x] Implement Unit Propagation in DPLL.
     - [x] Implement Pure Literal Elimination in DPLL.
@@ -114,11 +126,42 @@ Given the tight schedule here is our focused, week-by-week execution plan:
 - **Week 4 (Dec 7 - Dec 13): The C Shadow Build & UI Polish**
     - [x] Port DPLL algorithm to C. (Monolithic `main.c` for now, will modularize later.)
     - [ ] Benchmark JS vs C solver times.
-    - [ ] Finalize UI visualizations (show variable assignments clearly).
+    - [ ] (Stretch Goal) Finalize UI visualizations (show variable assignments clearly).
 - **Week 5 (Dec 14 - Dec 19): Documentation & Final Submission**
     - [ ] Write final report and architecture docs.
     - [ ] Record demo video / prepare final presentation.
     - [ ] Clean up GitHub commits and submit!
+
+## ❌ Error Handling & Test Cases
+
+The solver handles malformed inputs gracefully:
+
+### Parser Errors
+
+```txt
+File not found → "Error: File not found at path: ..."
+Invalid header → Silently accepted (clause count is not verified against declared count)
+Empty clause → Treated as FALSE (formula is UNSATISFIABLE)
+```
+
+### CLI Errors
+
+```txt
+No file provided → Prints usage instructions and exits.
+Unknown flag → Prints usage instructions and exits.
+Variables > 25 → Skips brute-force solver (warns user).
+```
+
+### Benchmark Test Cases
+
+| File                      | Variables | Clauses | Expected Result | Solver |
+| ------------------------- | --------- | ------- | --------------- | ------ |
+| `sample.cnf`              | 3         | 2       | SATISFIABLE     | Both   |
+| `sample2.cnf`             | 2         | 2       | SATISFIABLE     | Both   |
+| `benchmark.cnf`           | 10        | 10      | SATISFIABLE     | Both   |
+| `satlib_50vars_sat.cnf`   | 50        | 218     | SATISFIABLE     | DPLL   |
+| `satlib_50vars_unsat.cnf` | 50        | 218     | UNSATISFIABLE   | DPLL   |
+| `empty_clause.cnf`        | 2         | 2       | UNSATISFIABLE   | Both   |
 
 ## 🤝 Team Members
 
@@ -162,14 +205,17 @@ node src/main.js --dpll --timer ./tests/satlib_50vars_sat.cnf
 
 # Show the full variable assignment (no truncation)
 node src/main.js --dpll --full ./tests/satlib_50vars_sat.cnf
+
+# Run multiple files at once
+node src/main.js ./tests/sample.cnf ./tests/sample2.cnf
 ```
 
 ### Testing
 
-_Nothing is implemented yet._
+The project includes a basic smoke test suite to verify the parser, both solvers, and the empty-clause handling. It uses Node.js's built-in `assert` module (no external dependencies).
 
 ```bash
-# Run the test suite (if implemented)
+# Run the smoke tests
 pnpm test
 ```
 
@@ -192,6 +238,9 @@ make
 make clean # or rm sat-solver
 ```
 
+> [!NOTE]
+> The C engine accepts the same flags as the JavaScript CLI (--brute, --dpll, --timer, --full) and produces similar output.
+
 ## 📚 References & Resources
 
 - [DIMACS CNF Format](https://jix.github.io/varisat/manual/0.2.0/formats/dimacs.html)
@@ -203,10 +252,18 @@ make clean # or rm sat-solver
 - [Chalk Terminal Styling](https://www.npmjs.com/package/chalk)
 - [PNPM Package Manager](https://pnpm.io/)
 - [GCC Compiler Documentation](https://gcc.gnu.org/onlinedocs/)
+- [C11 Standard (ISO/IEC 9899:2011)](https://www.iso.org/standard/57853.html)
 - [Makefile Tutorial](https://www.gnu.org/software/make/manual/make.html)
+
+### 📖 Project Documentation
 
 > [!NOTE]
 > There will be dedicated documentation for the DPLL algorithm, including pseudocode, flowcharts, and complexity analysis, in the `docs/` folder. This will be updated as the project progresses.
+
+- [Architecture Overview](./docs/architecture.md)
+
+> [!TIP]
+> For a deeper dive into modern SAT solving, see the [Handbook of Satisfiability](https://www.iospress.com/catalog/books/handbook-of-satisfiability) (Biere et al.) or the [MiniSat](http://minisat.se/) solver source code.
 
 > [!IMPORTANT]
 > This project is a part of the **CSE173 - Discrete Mathematics** course at **North South University**. It is intended for educational purposes and to demonstrate the practical application of theoretical concepts in computer science. Software design, algorithmic efficiency, and code readability are prioritized over production-level robustness. And all copyright and intellectual property rights belong to the respective authors and contributors.
