@@ -1,0 +1,122 @@
+Running tests using: C (GCC -O3)
+Running test 0: ./tests/uf20.91/uf20-06.cnf
+
+--- Analyzing: ./tests/uf20.91/uf20-06.cnf ---
+20 variables, 91 clauses
+
+Running Brute Force Solver...
+SATISFIABLE
+{ '1': True, '2': True, '3': False, '4': False, '5': True, '6': False, '7': False, '8': True, '9': False, '10': True, '11': True, '12': True, '13': False, '14': True, '15': True, '16': True, '17': True, '18': False, '19': False, '20': True }
+Time: 13.989 ms
+
+Running DPLL Algorithm...
+DPLL solver not yet implemented in C engine.
+Running test 1: ./tests/uf20.91/uf20-0184.cnf
+
+--- Analyzing: ./tests/uf20.91/uf20-0184.cnf ---
+20 variables, 91 clauses
+
+Running Brute Force Solver...
+SATISFIABLE
+{ '1': False, '2': True, '3': True, '4': False, '5': True, '6': True, '7': True, '8': False, '9': True, '10': True, '11': True, '12': False, '13': False, '14': True, '15': False, '16': False, '17': False, '18': False, '19': False, '20': False }
+Time: 0.348 ms
+
+Running DPLL Algorithm...
+DPLL solver not yet implemented in C engine.
+Running test 2: ./tests/uf20.91/uf20-0488.cnf
+
+--- Analyzing: ./tests/uf20.91/uf20-0488.cnf ---
+20 variables, 91 clauses
+
+Running Brute Force Solver...
+SATISFIABLE
+{ '1': True, '2': False, '3': True, '4': True, '5': True, '6': True, '7': False, '8': False, '9': False, '10': True, '11': False, '12': True, '13': True, '14': True, '15': True, '16': False, '17': True, '18': False, '19': True, '20': False }
+Time: 7.991 ms
+
+Running DPLL Algorithm...
+DPLL solver not yet implemented in C engine.
+Running test 3: ./tests/uf20.91/uf20-0807.cnf
+
+--- Analyzing: ./tests/uf20.91/uf20-0807.cnf ---
+20 variables, 91 clauses
+
+Running Brute Force Solver...
+SATISFIABLE
+{ '1': False, '2': False, '3': False, '4': True, '5': True, '6': False, '7': True, '8': True, '9': False, '10': False, '11': True, '12': True, '13': False, '14': True, '15': False, '16': True, '17': True, '18': False, '19': True, '20': False }
+Time: 8.306 ms
+
+Running DPLL Algorithm...
+DPLL solver not yet implemented in C engine.
+Running test 4: ./tests/uf20.91/uf20-0786.cnf
+
+--- Analyzing: ./tests/uf20.91/uf20-0786.cnf ---
+20 variables, 91 clauses
+
+Running Brute Force Solver...
+SATISFIABLE
+{ '1': True, '2': False, '3': True, '4': True, '5': False, '6': False, '7': True, '8': False, '9': False, '10': False, '11': False, '12': True, '13': False, '14': False, '15': False, '16': False, '17': False, '18': True, '19': False, '20': False }
+Time: 2.712 ms
+
+Running DPLL Algorithm...
+DPLL solver not yet implemented in C engine.
+Running test 5: ./tests/uf20.91/uf20-0975.cnf
+
+--- Analyzing: ./tests/uf20.91/uf20-0975.cnf ---
+20 variables, 91 clauses
+
+Running Brute Force Solver...
+SATISFIABLE
+{ '1': True, '2': False, '3': True, '4': True, '5': False, '6': False, '7': False, '8': False, '9': True, '10': False, '11': False, '12': True, '13': True, '14': False, '15': False, '16': False, '17': True, '18': False, '19': True, '20': True }
+Time: 18.181 ms
+
+Running DPLL Algorithm...
+DPLL solver not yet implemented in C engine.
+Running test 6: ./tests/uf20.91/uf20-0142.cnf
+
+--- Analyzing: ./tests/uf20.91/uf20-0142.cnf ---
+20 variables, 91 clauses
+
+Running Brute Force Solver...
+SATISFIABLE
+{ '1': True, '2': True, '3': False, '4': False, '5': False, '6': False, '7': False, '8': True, '9': False, '10': False, '11': False, '12': True, '13': True, '14': False, '15': True, '16': False, '17': True, '18': False, '19': False, '20': False }
+Time: 2.449 ms
+
+Running DPLL Algorithm...
+DPLL solver not yet implemented in C engine.
+Running test 7: ./tests/uf20.91/uf20-0502.cnf
+
+--- Analyzing: ./tests/uf20.91/uf20-0502.cnf ---
+20 variables, 91 clauses
+
+Running Brute Force Solver...
+SATISFIABLE
+{ '1': False, '2': False, '3': True, '4': False, '5': True, '6': True, '7': True, '8': True, '9': True, '10': True, '11': True, '12': False, '13': False, '14': False, '15': False, '16': True, '17': False, '18': False, '19': False, '20': True }
+Time: 13.088 ms
+
+Running DPLL Algorithm...
+DPLL solver not yet implemented in C engine.
+Running test 8: ./tests/uf20.91/uf20-0665.cnf
+
+--- Analyzing: ./tests/uf20.91/uf20-0665.cnf ---
+20 variables, 91 clauses
+
+Running Brute Force Solver...
+SATISFIABLE
+{ '1': False, '2': True, '3': False, '4': False, '5': True, '6': False, '7': False, '8': False, '9': True, '10': False, '11': True, '12': False, '13': True, '14': True, '15': False, '16': False, '17': True, '18': True, '19': False, '20': False }
+Time: 5.023 ms
+
+Running DPLL Algorithm...
+DPLL solver not yet implemented in C engine.
+Running test 9: ./tests/uf20.91/uf20-0411.cnf
+
+--- Analyzing: ./tests/uf20.91/uf20-0411.cnf ---
+20 variables, 91 clauses
+
+Running Brute Force Solver...
+SATISFIABLE
+{ '1': True, '2': True, '3': False, '4': False, '5': True, '6': True, '7': False, '8': True, '9': False, '10': True, '11': True, '12': True, '13': False, '14': False, '15': False, '16': False, '17': True, '18': True, '19': False, '20': False }
+Time: 4.371 ms
+
+Running DPLL Algorithm...
+DPLL solver not yet implemented in C engine.
+Completed 10 tests.

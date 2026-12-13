@@ -61,10 +61,6 @@ Thumbs.db
 # Miscellaneous
 # =========================
 *.log
-*.txt
-archive*
-*.zip
-*.tar.gz
 *backup*
 *debug*
 

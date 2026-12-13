@@ -11,7 +11,9 @@
 #include <string.h>
 #include <time.h>
 
+#include "brute.h"
 #include "colors.h"
+// #include "dpll.h"
 #include "parser.h"
 #include "structures.h"
 
@@ -25,8 +27,8 @@ void print_usage(const char* prog_name) {
     printf(CYAN "\nOptions:\n" RESET);
     printf(WHITE "  --brute    Run only the Brute Force solver\n" RESET);
     printf(WHITE "  --dpll     Run only the DPLL solver\n" RESET);
-    printf(WHITE "  --timer    Enable live progress timer\n" RESET);
-    printf(WHITE "  --full     Show complete variable assignment\n" RESET);
+    printf(WHITE "  --timer    Enable live progress timer (useful for Brute Force)\n" RESET);
+    printf(WHITE "  --full     Show complete variable assignment (no truncation)\n" RESET);
     printf(CYAN "\nExample:\n" RESET);
     printf(WHITE "  %s --dpll --full ../tests/satlib_50vars_sat.cnf\n\n" RESET, prog_name);
 }
@@ -81,6 +83,55 @@ Options parse_args(int argc, char** argv) {
 }
 
 /**
+ * @brief Prints the variable assignment with optional truncation.
+ */
+void print_assignment(const Assignment* solution, uint16_t num_variables, bool full_result) {
+    printf(GREEN "SATISFIABLE\n" RESET);
+    printf("{ ");
+
+    // Logic: Show all if --full. Otherwise, truncate if > 20 variables.
+    size_t limit = full_result ? num_variables : (num_variables > 20 ? 5 : num_variables);
+
+    for (size_t i = 0; i < limit; i++) {
+        printf(GREEN "'%zu'" WHITE ":" BLUE " %s" WHITE, i + 1, solution->values[i] == 1 ? "True" : "False");
+        if (i < limit - 1) printf(", ");
+    }
+
+    if (!full_result && num_variables > 20) {
+        printf(WHITE " ... (truncated)");
+    }
+
+    printf(" }\n");
+}
+
+/**
+ * @brief Helper to run a solver with a live timer if requested.
+ */
+void run_solver_with_timer(const char* name, bool (*solver_func)(const Formula*, Assignment*), const Formula* formula,
+                           Assignment* solution, bool show_timer, bool show_full) {
+    // LIMITATION: The live "spinner" timer seen in the JavaScript CLI
+    // requires concurrency (a separate thread) to update the terminal
+    // while the CPU is busy computing. Implementing threads (pthreads)
+    // is out of scope for this Discrete Mathematics project.
+    // Instead, we print the start message and report the final elapsed time.
+    if (show_timer) {
+        printf(GREY "Running %s...\n" RESET, name);
+    }
+
+    clock_t start_time = clock();
+    bool is_sat = solver_func(formula, solution);
+    clock_t end_time = clock();
+    double elapsed_ms = ((double)(end_time - start_time)) / CLOCKS_PER_SEC * 1000.0;
+
+    if (is_sat) {
+        print_assignment(solution, formula->num_variables, show_full);
+    } else {
+        printf(RED "UNSATISFIABLE\n" RESET);
+    }
+    printf(GREY "Time: %.3f ms\n" RESET, elapsed_ms);
+}
+
+/**
  * @brief Main entry point.
  * @param argc Argument count.
  * @param argv Argument vector.
@@ -98,12 +149,35 @@ int main(int argc, char** argv) {
     if (!parse_dimacs(opts.filepath, &formula)) {
         printf(RED "Failed to parse file\n" RESET);
         free_formula(&formula);
-        return 1;  // Exit with error code
+        return 1;
     }
 
-    printf(GREY "Variables: %hu | Clauses: %hu\n" RESET, formula.num_variables, formula.num_clauses);
+    printf(GREY "%hu variables, %hu clauses\n" RESET, formula.num_variables, formula.num_clauses);
 
-    // TODO: Call DPLL or Brute Force here
+    if (opts.run_brute) {
+        if (formula.num_variables > 25) {
+            printf(YELLOW "\nSkipping Brute Force (Variables: %hu > 25). This would take years!\n" RESET,
+                   formula.num_variables);
+        } else {
+            printf(YELLOW "\nRunning Brute Force Solver...\n" RESET);
+
+            Assignment solution;
+            solution.values = NULL;
+            solution.size = 0;
+
+            run_solver_with_timer("Brute Force", brute_force_solve, &formula, &solution, opts.show_timer,
+                                  opts.show_full);
+
+            free(solution.values);
+        }
+    }
+
+    if (opts.run_dpll) {
+        printf(MAGENTA "\nRunning DPLL Algorithm...\n" RESET);
+
+        // TODO: Implement dpll.c and replace this block
+        printf(YELLOW "DPLL solver not yet implemented in C engine.\n" RESET);
+    }
 
     free_formula(&formula);
     return 0;

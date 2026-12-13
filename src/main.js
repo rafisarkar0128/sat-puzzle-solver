@@ -30,7 +30,6 @@ function printUsage() {
  * @returns
  */
 function runWithTimer(name, fn, showLiveTimer = false) {
-    const start = performance.now();
     /** @type {NodeJS.Timeout | undefined} */
     let timer;
 
@@ -41,14 +40,16 @@ function runWithTimer(name, fn, showLiveTimer = false) {
         }, 100);
     }
 
+    const start = performance.now();
     const result = fn();
+    const end = performance.now();
 
     if (timer) {
         clearInterval(timer);
         process.stdout.write('\r' + ' '.repeat(50) + '\r'); // Clear line
     }
 
-    const timeTaken = (performance.now() - start).toFixed(3);
+    const timeTaken = (end - start).toFixed(3);
     return { result, timeTaken };
 }
 

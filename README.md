@@ -5,7 +5,7 @@ A visual Boolean Satisfiability (SAT) Solver developed as part of the **CSE173 -
 ## 🧪 Project Status
 
 > **🚧 Active Development (Phase 1.5: Refinement & C Engine)** 🚧
-> _The JavaScript core logic (DIMACS parser, brute-force evaluator, and DPLL with Unit Propagation + Pure Literal Elimination) is **fully complete and passing SATLIB benchmarks**. Current focus is on refining the documentation, finalizing the C engine parser, and preparing for the Web UI integration. The Web UI is a **stretch goal** and will be implemented if time permits._
+> _The JavaScript core logic (DIMACS parser, brute-force evaluator, and DPLL with Unit Propagation + Pure Literal Elimination) is **fully complete and passing SATLIB benchmarks**. The C engine now includes a working DIMACS parser and brute-force solver, with the DPLL algorithm in progress. Current focus is on finalizing the C DPLL port, running cross-language benchmarks, and preparing the final report._
 
 ## 🎯 Project Goals & Scope
 
@@ -81,13 +81,21 @@ sat-puzzle-solver/
 │   ├── style.css
 │   └── app.js
 ├── c-engine/                   # [Partially Implemented] C implementation of the DPLL algorithm
-│   ├── main.c                  # Only handles CLI arguments and calling functions (Acts as a monolithic entry point for now)
+│   ├── main.c                  # CLI entry point and orchestrator
+│   ├── structures.c            # Lifecycle functions for Formula struct
 │   ├── structures.h            # Contains the `typedef struct` definitions
-│   ├── parser.c                # Contains the file reading logic
+│   ├── parser.c                # DIMACS file reading logic
 │   ├── parser.h                # Declares the parser functions
-│   ├── dpll.c                  # Contains the DPLL logic
+│   ├── brute.c                 # Brute-force truth-table solver
+│   ├── brute.h                 # Declares the brute-force functions
+│   ├── dpll.c                  # DPLL algorithm implementation (Placeholder)
 │   ├── dpll.h                  # Declares the DPLL functions
+│   ├── colors.h                # ANSI color codes (optional terminal styling)
 │   └── Makefile                # Compiles all .c files together
+├── results/                    # Benchmark output files (Gitignored)
+│   ├── js_results_10.txt       # Example: JS benchmark results
+│   └── c_results_10.txt        # Example: C benchmark results
+├── runall.sh                   # Automated benchmark runner script
 ├── tests/                      # DIMACS test cases (.cnf files)
 │   ├── sample.cnf              # Basic 3-variable test
 │   ├── sample2.cnf             # 2-variable unique solution test
@@ -124,7 +132,8 @@ Given the tight schedule here is our focused, week-by-week execution plan:
     - [x] Add backtracking logic (Already implemented, but can refine).
     - [x] Test against standard SATLIB benchmark files.
 - **Week 4 (Dec 7 - Dec 13): The C Shadow Build & UI Polish**
-    - [x] Port DPLL algorithm to C. (Monolithic `main.c` for now, will modularize later.)
+    - [x] Port DPLL algorithm to C. (Brute-force complete; DPLL in progress.)
+    - [x] Implement automated benchmarking script (`runall.sh`).
     - [ ] Benchmark JS vs C solver times.
     - [ ] (Stretch Goal) Finalize UI visualizations (show variable assignments clearly).
 - **Week 5 (Dec 14 - Dec 19): Documentation & Final Submission**
@@ -239,7 +248,35 @@ make clean # or rm sat-solver
 ```
 
 > [!NOTE]
-> The C engine accepts the same flags as the JavaScript CLI (--brute, --dpll, --timer, --full) and produces similar output.
+> The C engine behaves identically to the JavaScript engine for all error cases. The only difference is that the C engine does not currently support the live timer (--timer), as that would require multi-threading.
+
+### 📦 Benchmark Dataset (SATLIB)
+
+The full SATLIB benchmark suite is **not** included directly in this repository to keep the clone size small. Instead, the raw datasets are provided as compressed archives in the `archive/` folder.
+
+**To run the automated benchmarks:**
+
+```bash
+# Linux only (requires tar)
+cd archive/
+tar -xzf uf20-91.tar.gz -C ../tests/
+tar -xzf uf50-218.tar.gz -C ../tests/
+tar -xzf uuf50-218.tar.gz -C ../tests/
+```
+
+### 📊 Automated Benchmarking
+
+The project includes a shell script (`runall.sh`) to run the solver against a directory of `.cnf` files and capture the results.
+
+**Usage:**
+
+```bash
+# Run 100 tests from the uf20.91 directory using the C engine
+./runall.sh ./tests/uf20.91 --limit 10 --engine c --output results/c_results.txt
+
+# Run 100 tests from the uuf50.218 directory using the JavaScript engine
+./runall.sh ./tests/uuf50.218 --limit 10  --engine js --output results/js_results.txt
+```
 
 ## 📚 References & Resources
 

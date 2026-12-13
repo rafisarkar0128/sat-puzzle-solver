@@ -1,0 +1,2752 @@
+Running tests using: JavaScript (Node.js)
+Running test 0: ./tests/uf20.91/uf20-06.cnf
+
+--- Analyzing: uf20-06.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': true,
+  '2': true,
+  '3': false,
+  '4': false,
+  '5': true,
+  '6': false,
+  '7': false,
+  '8': true,
+  '9': false,
+  '10': true,
+  '11': true,
+  '12': true,
+  '13': false,
+  '14': true,
+  '15': true,
+  '16': true,
+  '17': true,
+  '18': false,
+  '19': false,
+  '20': true
+}
+Time: 181.638 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': true,
+  '3': false,
+  '4': false,
+  '5': true,
+  '6': false,
+  '7': false,
+  '8': true,
+  '9': false,
+  '10': true,
+  '11': true,
+  '12': true,
+  '13': false,
+  '14': true,
+  '15': true,
+  '16': true,
+  '17': true,
+  '18': false,
+  '19': true,
+  '20': true
+}
+Time: 0.975 ms
+Running test 1: ./tests/uf20.91/uf20-0184.cnf
+
+--- Analyzing: uf20-0184.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': true,
+  '3': true,
+  '4': false,
+  '5': true,
+  '6': true,
+  '7': true,
+  '8': false,
+  '9': true,
+  '10': true,
+  '11': true,
+  '12': false,
+  '13': false,
+  '14': true,
+  '15': false,
+  '16': false,
+  '17': false,
+  '18': false,
+  '19': false,
+  '20': false
+}
+Time: 5.379 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': false,
+  '2': true,
+  '3': true,
+  '4': true,
+  '5': true,
+  '6': false,
+  '7': true,
+  '8': false,
+  '9': true,
+  '10': true,
+  '11': true,
+  '12': false,
+  '13': false,
+  '14': true,
+  '15': true,
+  '16': true,
+  '17': false,
+  '18': false,
+  '19': false,
+  '20': false
+}
+Time: 1.213 ms
+Running test 2: ./tests/uf20.91/uf20-0488.cnf
+
+--- Analyzing: uf20-0488.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': true,
+  '2': false,
+  '3': true,
+  '4': true,
+  '5': true,
+  '6': true,
+  '7': false,
+  '8': false,
+  '9': false,
+  '10': true,
+  '11': false,
+  '12': true,
+  '13': true,
+  '14': true,
+  '15': true,
+  '16': false,
+  '17': true,
+  '18': false,
+  '19': true,
+  '20': false
+}
+Time: 100.070 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': false,
+  '3': true,
+  '4': true,
+  '5': true,
+  '6': true,
+  '7': false,
+  '8': false,
+  '9': false,
+  '10': true,
+  '11': false,
+  '12': true,
+  '13': true,
+  '14': true,
+  '15': true,
+  '16': false,
+  '17': true,
+  '18': false,
+  '19': true,
+  '20': false
+}
+Time: 2.132 ms
+Running test 3: ./tests/uf20.91/uf20-0807.cnf
+
+--- Analyzing: uf20-0807.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': false,
+  '3': false,
+  '4': true,
+  '5': true,
+  '6': false,
+  '7': true,
+  '8': true,
+  '9': false,
+  '10': false,
+  '11': true,
+  '12': true,
+  '13': false,
+  '14': true,
+  '15': false,
+  '16': true,
+  '17': true,
+  '18': false,
+  '19': true,
+  '20': false
+}
+Time: 103.293 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': false,
+  '2': true,
+  '3': true,
+  '4': true,
+  '5': true,
+  '6': false,
+  '7': true,
+  '8': false,
+  '9': false,
+  '10': false,
+  '11': true,
+  '12': false,
+  '13': true,
+  '14': true,
+  '15': true,
+  '16': true,
+  '17': true,
+  '18': true,
+  '19': true,
+  '20': true
+}
+Time: 1.697 ms
+Running test 4: ./tests/uf20.91/uf20-0786.cnf
+
+--- Analyzing: uf20-0786.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': true,
+  '2': false,
+  '3': true,
+  '4': true,
+  '5': false,
+  '6': false,
+  '7': true,
+  '8': false,
+  '9': false,
+  '10': false,
+  '11': false,
+  '12': true,
+  '13': false,
+  '14': false,
+  '15': false,
+  '16': false,
+  '17': false,
+  '18': true,
+  '19': false,
+  '20': false
+}
+Time: 38.690 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': false,
+  '3': true,
+  '4': true,
+  '5': true,
+  '6': true,
+  '7': true,
+  '8': true,
+  '9': false,
+  '10': true,
+  '11': true,
+  '12': true,
+  '13': true,
+  '14': true,
+  '15': false,
+  '16': false,
+  '17': false,
+  '18': false,
+  '19': true,
+  '20': false
+}
+Time: 1.053 ms
+Running test 5: ./tests/uf20.91/uf20-0975.cnf
+
+--- Analyzing: uf20-0975.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': true,
+  '2': false,
+  '3': true,
+  '4': true,
+  '5': false,
+  '6': false,
+  '7': false,
+  '8': false,
+  '9': true,
+  '10': false,
+  '11': false,
+  '12': true,
+  '13': true,
+  '14': false,
+  '15': false,
+  '16': false,
+  '17': true,
+  '18': false,
+  '19': true,
+  '20': true
+}
+Time: 228.805 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': false,
+  '3': true,
+  '4': true,
+  '5': true,
+  '6': false,
+  '7': false,
+  '8': false,
+  '9': true,
+  '10': true,
+  '11': false,
+  '12': true,
+  '13': true,
+  '14': false,
+  '15': false,
+  '16': false,
+  '17': true,
+  '18': true,
+  '19': true,
+  '20': true
+}
+Time: 1.773 ms
+Running test 6: ./tests/uf20.91/uf20-0142.cnf
+
+--- Analyzing: uf20-0142.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': true,
+  '2': true,
+  '3': false,
+  '4': false,
+  '5': false,
+  '6': false,
+  '7': false,
+  '8': true,
+  '9': false,
+  '10': false,
+  '11': false,
+  '12': true,
+  '13': true,
+  '14': false,
+  '15': true,
+  '16': false,
+  '17': true,
+  '18': false,
+  '19': false,
+  '20': false
+}
+Time: 26.485 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': true,
+  '3': false,
+  '4': true,
+  '5': false,
+  '6': false,
+  '7': true,
+  '8': true,
+  '9': false,
+  '10': false,
+  '11': true,
+  '12': true,
+  '13': true,
+  '14': true,
+  '15': true,
+  '16': false,
+  '17': false,
+  '18': false,
+  '19': true,
+  '20': true
+}
+Time: 0.637 ms
+Running test 7: ./tests/uf20.91/uf20-0502.cnf
+
+--- Analyzing: uf20-0502.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': false,
+  '3': true,
+  '4': false,
+  '5': true,
+  '6': true,
+  '7': true,
+  '8': true,
+  '9': true,
+  '10': true,
+  '11': true,
+  '12': false,
+  '13': false,
+  '14': false,
+  '15': false,
+  '16': true,
+  '17': false,
+  '18': false,
+  '19': false,
+  '20': true
+}
+Time: 156.417 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': false,
+  '3': true,
+  '4': true,
+  '5': true,
+  '6': true,
+  '7': true,
+  '8': true,
+  '9': true,
+  '10': true,
+  '11': true,
+  '12': false,
+  '13': false,
+  '14': true,
+  '15': false,
+  '16': true,
+  '17': false,
+  '18': false,
+  '19': false,
+  '20': true
+}
+Time: 0.797 ms
+Running test 8: ./tests/uf20.91/uf20-0665.cnf
+
+--- Analyzing: uf20-0665.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': true,
+  '3': false,
+  '4': false,
+  '5': true,
+  '6': false,
+  '7': false,
+  '8': false,
+  '9': true,
+  '10': false,
+  '11': true,
+  '12': false,
+  '13': true,
+  '14': true,
+  '15': false,
+  '16': false,
+  '17': true,
+  '18': true,
+  '19': false,
+  '20': false
+}
+Time: 59.885 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': false,
+  '2': true,
+  '3': false,
+  '4': false,
+  '5': true,
+  '6': false,
+  '7': false,
+  '8': false,
+  '9': true,
+  '10': true,
+  '11': true,
+  '12': true,
+  '13': false,
+  '14': true,
+  '15': false,
+  '16': true,
+  '17': true,
+  '18': false,
+  '19': true,
+  '20': true
+}
+Time: 1.509 ms
+Running test 9: ./tests/uf20.91/uf20-0411.cnf
+
+--- Analyzing: uf20-0411.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': true,
+  '2': true,
+  '3': false,
+  '4': false,
+  '5': true,
+  '6': true,
+  '7': false,
+  '8': true,
+  '9': false,
+  '10': true,
+  '11': true,
+  '12': true,
+  '13': false,
+  '14': false,
+  '15': false,
+  '16': false,
+  '17': true,
+  '18': true,
+  '19': false,
+  '20': false
+}
+Time: 57.156 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': true,
+  '3': true,
+  '4': false,
+  '5': true,
+  '6': true,
+  '7': false,
+  '8': true,
+  '9': false,
+  '10': true,
+  '11': true,
+  '12': true,
+  '13': false,
+  '14': false,
+  '15': false,
+  '16': false,
+  '17': true,
+  '18': true,
+  '19': false,
+  '20': false
+}
+Time: 0.856 ms
+Running test 10: ./tests/uf20.91/uf20-0964.cnf
+
+--- Analyzing: uf20-0964.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': false,
+  '3': false,
+  '4': false,
+  '5': false,
+  '6': true,
+  '7': false,
+  '8': true,
+  '9': false,
+  '10': true,
+  '11': false,
+  '12': false,
+  '13': false,
+  '14': false,
+  '15': true,
+  '16': false,
+  '17': false,
+  '18': false,
+  '19': false,
+  '20': true
+}
+Time: 144.235 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': false,
+  '3': false,
+  '4': true,
+  '5': true,
+  '6': true,
+  '7': false,
+  '8': true,
+  '9': false,
+  '10': true,
+  '11': false,
+  '12': false,
+  '13': false,
+  '14': true,
+  '15': true,
+  '16': true,
+  '17': true,
+  '18': false,
+  '19': false,
+  '20': true
+}
+Time: 1.191 ms
+Running test 11: ./tests/uf20.91/uf20-0663.cnf
+
+--- Analyzing: uf20-0663.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': true,
+  '2': true,
+  '3': false,
+  '4': false,
+  '5': false,
+  '6': true,
+  '7': true,
+  '8': false,
+  '9': true,
+  '10': true,
+  '11': false,
+  '12': false,
+  '13': false,
+  '14': false,
+  '15': false,
+  '16': false,
+  '17': true,
+  '18': false,
+  '19': false,
+  '20': false
+}
+Time: 21.536 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': true,
+  '3': false,
+  '4': false,
+  '5': false,
+  '6': true,
+  '7': true,
+  '8': true,
+  '9': true,
+  '10': true,
+  '11': false,
+  '12': false,
+  '13': false,
+  '14': false,
+  '15': false,
+  '16': false,
+  '17': true,
+  '18': false,
+  '19': false,
+  '20': false
+}
+Time: 1.140 ms
+Running test 12: ./tests/uf20.91/uf20-0973.cnf
+
+--- Analyzing: uf20-0973.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': true,
+  '3': false,
+  '4': true,
+  '5': true,
+  '6': false,
+  '7': true,
+  '8': false,
+  '9': true,
+  '10': false,
+  '11': false,
+  '12': false,
+  '13': false,
+  '14': true,
+  '15': true,
+  '16': true,
+  '17': true,
+  '18': false,
+  '19': false,
+  '20': true
+}
+Time: 181.662 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': false,
+  '2': true,
+  '3': false,
+  '4': true,
+  '5': true,
+  '6': false,
+  '7': true,
+  '8': false,
+  '9': true,
+  '10': false,
+  '11': false,
+  '12': false,
+  '13': true,
+  '14': true,
+  '15': true,
+  '16': true,
+  '17': true,
+  '18': false,
+  '19': false,
+  '20': true
+}
+Time: 1.297 ms
+Running test 13: ./tests/uf20.91/uf20-0351.cnf
+
+--- Analyzing: uf20-0351.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': true,
+  '3': false,
+  '4': true,
+  '5': true,
+  '6': false,
+  '7': true,
+  '8': true,
+  '9': true,
+  '10': false,
+  '11': false,
+  '12': true,
+  '13': true,
+  '14': false,
+  '15': true,
+  '16': true,
+  '17': false,
+  '18': false,
+  '19': true,
+  '20': false
+}
+Time: 89.786 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': true,
+  '3': true,
+  '4': true,
+  '5': true,
+  '6': false,
+  '7': true,
+  '8': true,
+  '9': true,
+  '10': false,
+  '11': false,
+  '12': true,
+  '13': true,
+  '14': false,
+  '15': true,
+  '16': true,
+  '17': false,
+  '18': false,
+  '19': true,
+  '20': false
+}
+Time: 0.437 ms
+Running test 14: ./tests/uf20.91/uf20-0322.cnf
+
+--- Analyzing: uf20-0322.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': true,
+  '3': true,
+  '4': false,
+  '5': true,
+  '6': true,
+  '7': false,
+  '8': true,
+  '9': true,
+  '10': true,
+  '11': true,
+  '12': false,
+  '13': false,
+  '14': true,
+  '15': false,
+  '16': true,
+  '17': false,
+  '18': true,
+  '19': false,
+  '20': false
+}
+Time: 50.726 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': false,
+  '2': true,
+  '3': true,
+  '4': false,
+  '5': true,
+  '6': true,
+  '7': false,
+  '8': true,
+  '9': true,
+  '10': true,
+  '11': true,
+  '12': false,
+  '13': false,
+  '14': true,
+  '15': false,
+  '16': true,
+  '17': false,
+  '18': true,
+  '19': false,
+  '20': false
+}
+Time: 1.241 ms
+Running test 15: ./tests/uf20.91/uf20-0946.cnf
+
+--- Analyzing: uf20-0946.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': true,
+  '2': false,
+  '3': true,
+  '4': false,
+  '5': true,
+  '6': true,
+  '7': true,
+  '8': false,
+  '9': false,
+  '10': false,
+  '11': true,
+  '12': false,
+  '13': true,
+  '14': false,
+  '15': false,
+  '16': false,
+  '17': false,
+  '18': true,
+  '19': true,
+  '20': true
+}
+Time: 259.762 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': false,
+  '3': true,
+  '4': false,
+  '5': true,
+  '6': true,
+  '7': true,
+  '8': false,
+  '9': false,
+  '10': false,
+  '11': true,
+  '12': true,
+  '13': true,
+  '14': false,
+  '15': false,
+  '16': false,
+  '17': false,
+  '18': true,
+  '19': true,
+  '20': true
+}
+Time: 1.027 ms
+Running test 16: ./tests/uf20.91/uf20-076.cnf
+
+--- Analyzing: uf20-076.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': false,
+  '3': true,
+  '4': false,
+  '5': false,
+  '6': true,
+  '7': true,
+  '8': false,
+  '9': true,
+  '10': false,
+  '11': true,
+  '12': false,
+  '13': false,
+  '14': false,
+  '15': false,
+  '16': true,
+  '17': false,
+  '18': true,
+  '19': true,
+  '20': true
+}
+Time: 265.308 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': false,
+  '2': false,
+  '3': true,
+  '4': false,
+  '5': false,
+  '6': true,
+  '7': true,
+  '8': false,
+  '9': true,
+  '10': false,
+  '11': true,
+  '12': false,
+  '13': false,
+  '14': false,
+  '15': false,
+  '16': true,
+  '17': false,
+  '18': true,
+  '19': true,
+  '20': true
+}
+Time: 1.121 ms
+Running test 17: ./tests/uf20.91/uf20-0202.cnf
+
+--- Analyzing: uf20-0202.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': false,
+  '3': true,
+  '4': false,
+  '5': true,
+  '6': false,
+  '7': false,
+  '8': false,
+  '9': true,
+  '10': false,
+  '11': true,
+  '12': true,
+  '13': false,
+  '14': true,
+  '15': true,
+  '16': false,
+  '17': false,
+  '18': false,
+  '19': true,
+  '20': true
+}
+Time: 227.649 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': false,
+  '2': false,
+  '3': true,
+  '4': true,
+  '5': false,
+  '6': false,
+  '7': false,
+  '8': false,
+  '9': true,
+  '10': false,
+  '11': true,
+  '12': true,
+  '13': false,
+  '14': true,
+  '15': false,
+  '16': false,
+  '17': true,
+  '18': false,
+  '19': true,
+  '20': true
+}
+Time: 2.175 ms
+Running test 18: ./tests/uf20.91/uf20-0679.cnf
+
+--- Analyzing: uf20-0679.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': true,
+  '3': true,
+  '4': true,
+  '5': true,
+  '6': true,
+  '7': true,
+  '8': true,
+  '9': true,
+  '10': true,
+  '11': false,
+  '12': true,
+  '13': false,
+  '14': true,
+  '15': true,
+  '16': true,
+  '17': true,
+  '18': true,
+  '19': false,
+  '20': false
+}
+Time: 73.524 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': true,
+  '3': true,
+  '4': true,
+  '5': true,
+  '6': false,
+  '7': true,
+  '8': true,
+  '9': true,
+  '10': true,
+  '11': false,
+  '12': false,
+  '13': true,
+  '14': true,
+  '15': true,
+  '16': true,
+  '17': true,
+  '18': true,
+  '19': true,
+  '20': false
+}
+Time: 0.487 ms
+Running test 19: ./tests/uf20.91/uf20-0320.cnf
+
+--- Analyzing: uf20-0320.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': true,
+  '2': false,
+  '3': false,
+  '4': true,
+  '5': true,
+  '6': true,
+  '7': true,
+  '8': false,
+  '9': true,
+  '10': false,
+  '11': true,
+  '12': false,
+  '13': false,
+  '14': false,
+  '15': false,
+  '16': true,
+  '17': true,
+  '18': false,
+  '19': false,
+  '20': true
+}
+Time: 175.041 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': false,
+  '3': false,
+  '4': true,
+  '5': true,
+  '6': true,
+  '7': true,
+  '8': false,
+  '9': true,
+  '10': true,
+  '11': true,
+  '12': false,
+  '13': false,
+  '14': false,
+  '15': false,
+  '16': true,
+  '17': true,
+  '18': true,
+  '19': false,
+  '20': true
+}
+Time: 0.721 ms
+Running test 20: ./tests/uf20.91/uf20-0368.cnf
+
+--- Analyzing: uf20-0368.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': false,
+  '3': false,
+  '4': false,
+  '5': false,
+  '6': false,
+  '7': false,
+  '8': true,
+  '9': false,
+  '10': true,
+  '11': true,
+  '12': false,
+  '13': true,
+  '14': true,
+  '15': false,
+  '16': true,
+  '17': true,
+  '18': false,
+  '19': false,
+  '20': false
+}
+Time: 32.679 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': false,
+  '2': false,
+  '3': true,
+  '4': false,
+  '5': true,
+  '6': false,
+  '7': true,
+  '8': false,
+  '9': true,
+  '10': true,
+  '11': true,
+  '12': true,
+  '13': false,
+  '14': true,
+  '15': false,
+  '16': true,
+  '17': true,
+  '18': false,
+  '19': true,
+  '20': false
+}
+Time: 1.646 ms
+Running test 21: ./tests/uf20.91/uf20-0820.cnf
+
+--- Analyzing: uf20-0820.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': true,
+  '2': false,
+  '3': true,
+  '4': true,
+  '5': false,
+  '6': false,
+  '7': false,
+  '8': true,
+  '9': false,
+  '10': false,
+  '11': true,
+  '12': true,
+  '13': false,
+  '14': false,
+  '15': true,
+  '16': false,
+  '17': false,
+  '18': false,
+  '19': true,
+  '20': false
+}
+Time: 78.653 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': true,
+  '3': true,
+  '4': true,
+  '5': false,
+  '6': false,
+  '7': true,
+  '8': true,
+  '9': true,
+  '10': false,
+  '11': true,
+  '12': true,
+  '13': false,
+  '14': false,
+  '15': true,
+  '16': false,
+  '17': false,
+  '18': false,
+  '19': true,
+  '20': false
+}
+Time: 0.774 ms
+Running test 22: ./tests/uf20.91/uf20-0908.cnf
+
+--- Analyzing: uf20-0908.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': false,
+  '3': false,
+  '4': true,
+  '5': false,
+  '6': true,
+  '7': false,
+  '8': false,
+  '9': true,
+  '10': false,
+  '11': false,
+  '12': false,
+  '13': false,
+  '14': false,
+  '15': true,
+  '16': false,
+  '17': false,
+  '18': true,
+  '19': false,
+  '20': false
+}
+Time: 43.764 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': false,
+  '2': false,
+  '3': false,
+  '4': true,
+  '5': false,
+  '6': true,
+  '7': false,
+  '8': false,
+  '9': true,
+  '10': false,
+  '11': false,
+  '12': false,
+  '13': false,
+  '14': false,
+  '15': true,
+  '16': false,
+  '17': false,
+  '18': true,
+  '19': false,
+  '20': false
+}
+Time: 2.121 ms
+Running test 23: ./tests/uf20.91/uf20-044.cnf
+
+--- Analyzing: uf20-044.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': false,
+  '3': false,
+  '4': false,
+  '5': false,
+  '6': true,
+  '7': false,
+  '8': false,
+  '9': false,
+  '10': false,
+  '11': true,
+  '12': false,
+  '13': true,
+  '14': false,
+  '15': true,
+  '16': false,
+  '17': false,
+  '18': false,
+  '19': true,
+  '20': true
+}
+Time: 222.042 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': false,
+  '2': true,
+  '3': true,
+  '4': false,
+  '5': true,
+  '6': true,
+  '7': false,
+  '8': false,
+  '9': true,
+  '10': false,
+  '11': true,
+  '12': false,
+  '13': true,
+  '14': false,
+  '15': true,
+  '16': false,
+  '17': false,
+  '18': false,
+  '19': true,
+  '20': true
+}
+Time: 1.243 ms
+Running test 24: ./tests/uf20.91/uf20-0728.cnf
+
+--- Analyzing: uf20-0728.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': true,
+  '2': true,
+  '3': true,
+  '4': false,
+  '5': false,
+  '6': false,
+  '7': false,
+  '8': false,
+  '9': false,
+  '10': false,
+  '11': false,
+  '12': true,
+  '13': false,
+  '14': false,
+  '15': false,
+  '16': false,
+  '17': true,
+  '18': true,
+  '19': false,
+  '20': false
+}
+Time: 56.051 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': true,
+  '3': true,
+  '4': false,
+  '5': false,
+  '6': false,
+  '7': false,
+  '8': false,
+  '9': false,
+  '10': false,
+  '11': false,
+  '12': true,
+  '13': false,
+  '14': false,
+  '15': false,
+  '16': false,
+  '17': true,
+  '18': true,
+  '19': false,
+  '20': false
+}
+Time: 0.803 ms
+Running test 25: ./tests/uf20.91/uf20-0258.cnf
+
+--- Analyzing: uf20-0258.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': true,
+  '2': false,
+  '3': false,
+  '4': true,
+  '5': true,
+  '6': false,
+  '7': true,
+  '8': true,
+  '9': false,
+  '10': false,
+  '11': false,
+  '12': false,
+  '13': true,
+  '14': true,
+  '15': false,
+  '16': true,
+  '17': false,
+  '18': false,
+  '19': false,
+  '20': false
+}
+Time: 14.283 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': true,
+  '3': false,
+  '4': true,
+  '5': false,
+  '6': false,
+  '7': true,
+  '8': true,
+  '9': false,
+  '10': false,
+  '11': false,
+  '12': false,
+  '13': false,
+  '14': false,
+  '15': false,
+  '16': true,
+  '17': true,
+  '18': true,
+  '19': false,
+  '20': false
+}
+Time: 0.669 ms
+Running test 26: ./tests/uf20.91/uf20-0718.cnf
+
+--- Analyzing: uf20-0718.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': false,
+  '3': false,
+  '4': false,
+  '5': false,
+  '6': false,
+  '7': true,
+  '8': false,
+  '9': false,
+  '10': false,
+  '11': true,
+  '12': true,
+  '13': false,
+  '14': false,
+  '15': false,
+  '16': true,
+  '17': false,
+  '18': false,
+  '19': true,
+  '20': false
+}
+Time: 82.796 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': false,
+  '2': false,
+  '3': true,
+  '4': false,
+  '5': false,
+  '6': false,
+  '7': true,
+  '8': false,
+  '9': false,
+  '10': false,
+  '11': true,
+  '12': true,
+  '13': false,
+  '14': false,
+  '15': false,
+  '16': true,
+  '17': false,
+  '18': false,
+  '19': true,
+  '20': false
+}
+Time: 1.800 ms
+Running test 27: ./tests/uf20.91/uf20-0280.cnf
+
+--- Analyzing: uf20-0280.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': true,
+  '2': false,
+  '3': false,
+  '4': false,
+  '5': true,
+  '6': true,
+  '7': true,
+  '8': true,
+  '9': false,
+  '10': true,
+  '11': true,
+  '12': false,
+  '13': true,
+  '14': false,
+  '15': false,
+  '16': true,
+  '17': true,
+  '18': true,
+  '19': false,
+  '20': true
+}
+Time: 210.359 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': false,
+  '3': true,
+  '4': true,
+  '5': true,
+  '6': false,
+  '7': false,
+  '8': false,
+  '9': false,
+  '10': true,
+  '11': false,
+  '12': true,
+  '13': true,
+  '14': false,
+  '15': false,
+  '16': true,
+  '17': true,
+  '18': false,
+  '19': true,
+  '20': true
+}
+Time: 0.710 ms
+Running test 28: ./tests/uf20.91/uf20-040.cnf
+
+--- Analyzing: uf20-040.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': true,
+  '3': false,
+  '4': true,
+  '5': true,
+  '6': true,
+  '7': false,
+  '8': false,
+  '9': false,
+  '10': true,
+  '11': true,
+  '12': false,
+  '13': false,
+  '14': false,
+  '15': false,
+  '16': false,
+  '17': true,
+  '18': false,
+  '19': false,
+  '20': false
+}
+Time: 20.931 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': false,
+  '2': true,
+  '3': false,
+  '4': true,
+  '5': true,
+  '6': true,
+  '7': false,
+  '8': false,
+  '9': false,
+  '10': true,
+  '11': true,
+  '12': true,
+  '13': false,
+  '14': false,
+  '15': false,
+  '16': false,
+  '17': true,
+  '18': false,
+  '19': false,
+  '20': false
+}
+Time: 1.143 ms
+Running test 29: ./tests/uf20.91/uf20-0383.cnf
+
+--- Analyzing: uf20-0383.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': false,
+  '3': true,
+  '4': false,
+  '5': false,
+  '6': true,
+  '7': false,
+  '8': false,
+  '9': true,
+  '10': false,
+  '11': false,
+  '12': false,
+  '13': true,
+  '14': false,
+  '15': false,
+  '16': true,
+  '17': true,
+  '18': false,
+  '19': false,
+  '20': true
+}
+Time: 171.059 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': false,
+  '2': false,
+  '3': true,
+  '4': false,
+  '5': false,
+  '6': true,
+  '7': false,
+  '8': false,
+  '9': true,
+  '10': true,
+  '11': false,
+  '12': false,
+  '13': true,
+  '14': true,
+  '15': false,
+  '16': true,
+  '17': true,
+  '18': false,
+  '19': false,
+  '20': true
+}
+Time: 1.886 ms
+Running test 30: ./tests/uf20.91/uf20-0112.cnf
+
+--- Analyzing: uf20-0112.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': true,
+  '3': true,
+  '4': true,
+  '5': true,
+  '6': true,
+  '7': false,
+  '8': false,
+  '9': false,
+  '10': false,
+  '11': true,
+  '12': false,
+  '13': true,
+  '14': true,
+  '15': true,
+  '16': true,
+  '17': false,
+  '18': false,
+  '19': true,
+  '20': false
+}
+Time: 94.334 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': false,
+  '2': true,
+  '3': true,
+  '4': true,
+  '5': true,
+  '6': true,
+  '7': true,
+  '8': false,
+  '9': false,
+  '10': true,
+  '11': true,
+  '12': false,
+  '13': true,
+  '14': true,
+  '15': true,
+  '16': true,
+  '17': true,
+  '18': false,
+  '19': true,
+  '20': false
+}
+Time: 1.034 ms
+Running test 31: ./tests/uf20.91/uf20-016.cnf
+
+--- Analyzing: uf20-016.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': true,
+  '3': false,
+  '4': true,
+  '5': false,
+  '6': true,
+  '7': false,
+  '8': true,
+  '9': true,
+  '10': false,
+  '11': true,
+  '12': true,
+  '13': false,
+  '14': true,
+  '15': true,
+  '16': false,
+  '17': false,
+  '18': true,
+  '19': false,
+  '20': false
+}
+Time: 44.809 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': false,
+  '2': true,
+  '3': true,
+  '4': true,
+  '5': false,
+  '6': false,
+  '7': true,
+  '8': true,
+  '9': true,
+  '10': true,
+  '11': true,
+  '12': true,
+  '13': false,
+  '14': true,
+  '15': true,
+  '16': false,
+  '17': false,
+  '18': true,
+  '19': false,
+  '20': false
+}
+Time: 1.510 ms
+Running test 32: ./tests/uf20.91/uf20-0541.cnf
+
+--- Analyzing: uf20-0541.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': false,
+  '3': true,
+  '4': true,
+  '5': false,
+  '6': true,
+  '7': false,
+  '8': false,
+  '9': false,
+  '10': false,
+  '11': false,
+  '12': false,
+  '13': true,
+  '14': true,
+  '15': false,
+  '16': false,
+  '17': false,
+  '18': true,
+  '19': true,
+  '20': false
+}
+Time: 112.478 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': false,
+  '2': true,
+  '3': true,
+  '4': true,
+  '5': false,
+  '6': false,
+  '7': true,
+  '8': false,
+  '9': true,
+  '10': false,
+  '11': false,
+  '12': true,
+  '13': false,
+  '14': false,
+  '15': true,
+  '16': false,
+  '17': false,
+  '18': false,
+  '19': true,
+  '20': true
+}
+Time: 0.856 ms
+Running test 33: ./tests/uf20.91/uf20-0206.cnf
+
+--- Analyzing: uf20-0206.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': true,
+  '3': true,
+  '4': true,
+  '5': true,
+  '6': true,
+  '7': true,
+  '8': false,
+  '9': false,
+  '10': true,
+  '11': true,
+  '12': true,
+  '13': true,
+  '14': false,
+  '15': true,
+  '16': false,
+  '17': true,
+  '18': true,
+  '19': false,
+  '20': false
+}
+Time: 62.621 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': true,
+  '3': true,
+  '4': true,
+  '5': true,
+  '6': true,
+  '7': true,
+  '8': false,
+  '9': false,
+  '10': true,
+  '11': true,
+  '12': true,
+  '13': true,
+  '14': false,
+  '15': true,
+  '16': false,
+  '17': true,
+  '18': true,
+  '19': false,
+  '20': false
+}
+Time: 0.576 ms
+Running test 34: ./tests/uf20.91/uf20-0850.cnf
+
+--- Analyzing: uf20-0850.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': true,
+  '2': false,
+  '3': false,
+  '4': false,
+  '5': false,
+  '6': false,
+  '7': false,
+  '8': false,
+  '9': true,
+  '10': false,
+  '11': true,
+  '12': false,
+  '13': true,
+  '14': false,
+  '15': false,
+  '16': true,
+  '17': false,
+  '18': false,
+  '19': true,
+  '20': true
+}
+Time: 220.804 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': false,
+  '3': true,
+  '4': false,
+  '5': false,
+  '6': false,
+  '7': false,
+  '8': false,
+  '9': true,
+  '10': false,
+  '11': true,
+  '12': false,
+  '13': true,
+  '14': false,
+  '15': false,
+  '16': true,
+  '17': false,
+  '18': false,
+  '19': true,
+  '20': true
+}
+Time: 0.888 ms
+Running test 35: ./tests/uf20.91/uf20-0527.cnf
+
+--- Analyzing: uf20-0527.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': true,
+  '3': true,
+  '4': false,
+  '5': false,
+  '6': true,
+  '7': false,
+  '8': true,
+  '9': false,
+  '10': false,
+  '11': true,
+  '12': true,
+  '13': true,
+  '14': true,
+  '15': true,
+  '16': true,
+  '17': false,
+  '18': true,
+  '19': true,
+  '20': true
+}
+Time: 274.371 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': false,
+  '2': true,
+  '3': true,
+  '4': false,
+  '5': true,
+  '6': true,
+  '7': false,
+  '8': true,
+  '9': true,
+  '10': false,
+  '11': true,
+  '12': true,
+  '13': true,
+  '14': true,
+  '15': true,
+  '16': true,
+  '17': false,
+  '18': true,
+  '19': true,
+  '20': true
+}
+Time: 1.299 ms
+Running test 36: ./tests/uf20.91/uf20-0967.cnf
+
+--- Analyzing: uf20-0967.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': true,
+  '3': false,
+  '4': false,
+  '5': true,
+  '6': true,
+  '7': true,
+  '8': false,
+  '9': false,
+  '10': false,
+  '11': true,
+  '12': true,
+  '13': true,
+  '14': false,
+  '15': true,
+  '16': true,
+  '17': false,
+  '18': true,
+  '19': true,
+  '20': true
+}
+Time: 279.644 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': false,
+  '2': true,
+  '3': true,
+  '4': false,
+  '5': true,
+  '6': true,
+  '7': true,
+  '8': false,
+  '9': false,
+  '10': false,
+  '11': true,
+  '12': true,
+  '13': true,
+  '14': false,
+  '15': true,
+  '16': true,
+  '17': true,
+  '18': true,
+  '19': true,
+  '20': true
+}
+Time: 1.844 ms
+Running test 37: ./tests/uf20.91/uf20-0298.cnf
+
+--- Analyzing: uf20-0298.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': true,
+  '2': false,
+  '3': false,
+  '4': false,
+  '5': true,
+  '6': true,
+  '7': false,
+  '8': false,
+  '9': true,
+  '10': true,
+  '11': false,
+  '12': false,
+  '13': false,
+  '14': false,
+  '15': true,
+  '16': true,
+  '17': false,
+  '18': true,
+  '19': true,
+  '20': true
+}
+Time: 281.790 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': false,
+  '3': false,
+  '4': true,
+  '5': true,
+  '6': false,
+  '7': true,
+  '8': true,
+  '9': true,
+  '10': false,
+  '11': true,
+  '12': false,
+  '13': true,
+  '14': false,
+  '15': true,
+  '16': false,
+  '17': true,
+  '18': true,
+  '19': true,
+  '20': true
+}
+Time: 0.915 ms
+Running test 38: ./tests/uf20.91/uf20-0871.cnf
+
+--- Analyzing: uf20-0871.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': true,
+  '2': true,
+  '3': false,
+  '4': false,
+  '5': false,
+  '6': false,
+  '7': false,
+  '8': true,
+  '9': true,
+  '10': true,
+  '11': true,
+  '12': true,
+  '13': false,
+  '14': true,
+  '15': false,
+  '16': false,
+  '17': true,
+  '18': true,
+  '19': false,
+  '20': false
+}
+Time: 61.473 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': true,
+  '3': false,
+  '4': false,
+  '5': false,
+  '6': false,
+  '7': false,
+  '8': true,
+  '9': true,
+  '10': true,
+  '11': true,
+  '12': true,
+  '13': false,
+  '14': true,
+  '15': false,
+  '16': false,
+  '17': true,
+  '18': true,
+  '19': false,
+  '20': false
+}
+Time: 0.599 ms
+Running test 39: ./tests/uf20.91/uf20-081.cnf
+
+--- Analyzing: uf20-081.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': true,
+  '2': true,
+  '3': false,
+  '4': true,
+  '5': false,
+  '6': false,
+  '7': false,
+  '8': false,
+  '9': true,
+  '10': true,
+  '11': true,
+  '12': true,
+  '13': true,
+  '14': false,
+  '15': false,
+  '16': false,
+  '17': false,
+  '18': true,
+  '19': false,
+  '20': false
+}
+Time: 48.975 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': true,
+  '3': false,
+  '4': true,
+  '5': false,
+  '6': true,
+  '7': false,
+  '8': false,
+  '9': true,
+  '10': true,
+  '11': true,
+  '12': true,
+  '13': true,
+  '14': false,
+  '15': false,
+  '16': false,
+  '17': false,
+  '18': true,
+  '19': false,
+  '20': false
+}
+Time: 1.225 ms
+Running test 40: ./tests/uf20.91/uf20-066.cnf
+
+--- Analyzing: uf20-066.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': true,
+  '2': false,
+  '3': false,
+  '4': true,
+  '5': false,
+  '6': true,
+  '7': true,
+  '8': false,
+  '9': true,
+  '10': false,
+  '11': false,
+  '12': true,
+  '13': false,
+  '14': true,
+  '15': true,
+  '16': true,
+  '17': true,
+  '18': false,
+  '19': false,
+  '20': true
+}
+Time: 176.357 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': true,
+  '3': false,
+  '4': true,
+  '5': false,
+  '6': true,
+  '7': true,
+  '8': false,
+  '9': true,
+  '10': false,
+  '11': true,
+  '12': true,
+  '13': false,
+  '14': true,
+  '15': true,
+  '16': true,
+  '17': true,
+  '18': false,
+  '19': false,
+  '20': true
+}
+Time: 1.101 ms
+Running test 41: ./tests/uf20.91/uf20-0899.cnf
+
+--- Analyzing: uf20-0899.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': true,
+  '2': true,
+  '3': true,
+  '4': false,
+  '5': true,
+  '6': false,
+  '7': false,
+  '8': false,
+  '9': true,
+  '10': true,
+  '11': false,
+  '12': true,
+  '13': false,
+  '14': false,
+  '15': true,
+  '16': false,
+  '17': false,
+  '18': true,
+  '19': true,
+  '20': true
+}
+Time: 263.366 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': true,
+  '3': true,
+  '4': false,
+  '5': true,
+  '6': true,
+  '7': false,
+  '8': true,
+  '9': true,
+  '10': true,
+  '11': false,
+  '12': true,
+  '13': false,
+  '14': false,
+  '15': true,
+  '16': false,
+  '17': false,
+  '18': true,
+  '19': true,
+  '20': true
+}
+Time: 0.688 ms
+Running test 42: ./tests/uf20.91/uf20-0553.cnf
+
+--- Analyzing: uf20-0553.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': true,
+  '2': false,
+  '3': false,
+  '4': true,
+  '5': false,
+  '6': true,
+  '7': true,
+  '8': true,
+  '9': true,
+  '10': false,
+  '11': false,
+  '12': false,
+  '13': false,
+  '14': false,
+  '15': false,
+  '16': false,
+  '17': false,
+  '18': true,
+  '19': true,
+  '20': false
+}
+Time: 111.884 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': false,
+  '3': false,
+  '4': true,
+  '5': false,
+  '6': true,
+  '7': true,
+  '8': true,
+  '9': true,
+  '10': false,
+  '11': false,
+  '12': false,
+  '13': false,
+  '14': false,
+  '15': false,
+  '16': false,
+  '17': false,
+  '18': true,
+  '19': true,
+  '20': false
+}
+Time: 1.030 ms
+Running test 43: ./tests/uf20.91/uf20-0231.cnf
+
+--- Analyzing: uf20-0231.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': false,
+  '3': false,
+  '4': true,
+  '5': false,
+  '6': true,
+  '7': false,
+  '8': true,
+  '9': true,
+  '10': false,
+  '11': true,
+  '12': true,
+  '13': false,
+  '14': true,
+  '15': false,
+  '16': true,
+  '17': true,
+  '18': false,
+  '19': true,
+  '20': true
+}
+Time: 247.320 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': false,
+  '2': false,
+  '3': false,
+  '4': true,
+  '5': false,
+  '6': true,
+  '7': false,
+  '8': true,
+  '9': true,
+  '10': false,
+  '11': true,
+  '12': true,
+  '13': false,
+  '14': true,
+  '15': false,
+  '16': true,
+  '17': true,
+  '18': false,
+  '19': true,
+  '20': true
+}
+Time: 1.566 ms
+Running test 44: ./tests/uf20.91/uf20-0618.cnf
+
+--- Analyzing: uf20-0618.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': true,
+  '3': false,
+  '4': true,
+  '5': false,
+  '6': false,
+  '7': false,
+  '8': true,
+  '9': true,
+  '10': false,
+  '11': false,
+  '12': false,
+  '13': true,
+  '14': false,
+  '15': false,
+  '16': false,
+  '17': true,
+  '18': true,
+  '19': true,
+  '20': false
+}
+Time: 125.299 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': false,
+  '2': true,
+  '3': false,
+  '4': true,
+  '5': false,
+  '6': false,
+  '7': false,
+  '8': true,
+  '9': true,
+  '10': false,
+  '11': false,
+  '12': false,
+  '13': true,
+  '14': false,
+  '15': false,
+  '16': false,
+  '17': true,
+  '18': true,
+  '19': true,
+  '20': false
+}
+Time: 1.116 ms
+Running test 45: ./tests/uf20.91/uf20-0522.cnf
+
+--- Analyzing: uf20-0522.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': true,
+  '3': true,
+  '4': false,
+  '5': false,
+  '6': true,
+  '7': true,
+  '8': true,
+  '9': true,
+  '10': false,
+  '11': true,
+  '12': true,
+  '13': false,
+  '14': true,
+  '15': false,
+  '16': true,
+  '17': false,
+  '18': false,
+  '19': false,
+  '20': true
+}
+Time: 158.978 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': true,
+  '3': false,
+  '4': true,
+  '5': false,
+  '6': true,
+  '7': true,
+  '8': false,
+  '9': true,
+  '10': false,
+  '11': false,
+  '12': true,
+  '13': true,
+  '14': true,
+  '15': true,
+  '16': false,
+  '17': true,
+  '18': false,
+  '19': true,
+  '20': true
+}
+Time: 0.620 ms
+Running test 46: ./tests/uf20.91/uf20-0432.cnf
+
+--- Analyzing: uf20-0432.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': true,
+  '2': true,
+  '3': true,
+  '4': true,
+  '5': true,
+  '6': true,
+  '7': true,
+  '8': true,
+  '9': false,
+  '10': false,
+  '11': false,
+  '12': false,
+  '13': false,
+  '14': false,
+  '15': true,
+  '16': false,
+  '17': false,
+  '18': true,
+  '19': false,
+  '20': false
+}
+Time: 46.996 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': true,
+  '3': true,
+  '4': true,
+  '5': true,
+  '6': true,
+  '7': true,
+  '8': true,
+  '9': false,
+  '10': false,
+  '11': false,
+  '12': false,
+  '13': false,
+  '14': false,
+  '15': true,
+  '16': false,
+  '17': false,
+  '18': true,
+  '19': false,
+  '20': false
+}
+Time: 0.475 ms
+Running test 47: ./tests/uf20.91/uf20-0115.cnf
+
+--- Analyzing: uf20-0115.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': true,
+  '2': false,
+  '3': true,
+  '4': false,
+  '5': true,
+  '6': false,
+  '7': false,
+  '8': false,
+  '9': false,
+  '10': true,
+  '11': true,
+  '12': false,
+  '13': false,
+  '14': false,
+  '15': true,
+  '16': true,
+  '17': false,
+  '18': true,
+  '19': false,
+  '20': false
+}
+Time: 57.287 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': true,
+  '3': true,
+  '4': false,
+  '5': false,
+  '6': false,
+  '7': false,
+  '8': false,
+  '9': false,
+  '10': true,
+  '11': true,
+  '12': false,
+  '13': false,
+  '14': true,
+  '15': false,
+  '16': false,
+  '17': true,
+  '18': false,
+  '19': false,
+  '20': true
+}
+Time: 1.032 ms
+Running test 48: ./tests/uf20.91/uf20-0186.cnf
+
+--- Analyzing: uf20-0186.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': false,
+  '2': false,
+  '3': true,
+  '4': false,
+  '5': false,
+  '6': true,
+  '7': true,
+  '8': true,
+  '9': true,
+  '10': false,
+  '11': false,
+  '12': true,
+  '13': false,
+  '14': true,
+  '15': true,
+  '16': true,
+  '17': false,
+  '18': true,
+  '19': false,
+  '20': false
+}
+Time: 58.540 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': false,
+  '2': true,
+  '3': true,
+  '4': false,
+  '5': true,
+  '6': true,
+  '7': true,
+  '8': true,
+  '9': true,
+  '10': false,
+  '11': false,
+  '12': true,
+  '13': false,
+  '14': true,
+  '15': true,
+  '16': true,
+  '17': true,
+  '18': true,
+  '19': false,
+  '20': false
+}
+Time: 1.270 ms
+Running test 49: ./tests/uf20.91/uf20-0214.cnf
+
+--- Analyzing: uf20-0214.cnf ---
+Variables: 20 | Clauses: 91
+
+Running Brute Force Solver...
+Brute SATISFIABLE! {
+  '1': true,
+  '2': true,
+  '3': false,
+  '4': true,
+  '5': true,
+  '6': true,
+  '7': false,
+  '8': false,
+  '9': true,
+  '10': true,
+  '11': true,
+  '12': false,
+  '13': true,
+  '14': true,
+  '15': true,
+  '16': false,
+  '17': true,
+  '18': true,
+  '19': false,
+  '20': true
+}
+Time: 205.231 ms
+
+Running DPLL Algorithm...
+DPLL SATISFIABLE!
+{
+  '1': true,
+  '2': true,
+  '3': false,
+  '4': true,
+  '5': true,
+  '6': true,
+  '7': false,
+  '8': false,
+  '9': true,
+  '10': true,
+  '11': true,
+  '12': false,
+  '13': true,
+  '14': true,
+  '15': true,
+  '16': false,
+  '17': true,
+  '18': true,
+  '19': false,
+  '20': true
+}
+Time: 0.999 ms
+Completed 50 tests.
