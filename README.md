@@ -177,7 +177,7 @@ Variables > 25 → Skips brute-force solver (warns user).
 This project is collaboratively developed by:
 
 - **[Md. Rafi Sarkar](https://github.com/rafisarkar0128)** - Lead Architect & Core Algorithm Developer (JavaScript DPLL & C Benchmark)
-- **[Team Member 2 Name]** - Frontend UI Developer <!--(HTML/CSS/React & Visualization)-->
+- **[Irfan Chowdhury](https://github.com/IrfanGalib)** - Frontend UI Developer
 - **[Team Member 3 Name]** - Integration & Documentation <!--(Web Worker bridging, Testing, & Final Report)-->
 
 ## 🚀 Quick Start
