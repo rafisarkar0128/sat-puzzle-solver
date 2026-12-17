@@ -37,14 +37,9 @@ bool evaluate_assignment(const Formula* formula, const Assignment* assignment) {
 }
 
 bool brute_force_solve(const Formula* formula, Assignment* solution) {
-    // 1. Allocate exactly num_variables (0-indexed)
-    solution->values = (int8_t*)malloc(formula->num_variables * sizeof(int8_t));
-    if (solution->values == NULL) return false;
-    solution->size = formula->num_variables;
-
     uint32_t total = 1u << formula->num_variables;
 
-    // 2. Loop over all combinations
+    //  Loop over all combinations
     for (uint32_t mask = 0; mask < total; mask++) {
         // Assign each variable (0-indexed)
         for (size_t v = 0; v < formula->num_variables; v++) {

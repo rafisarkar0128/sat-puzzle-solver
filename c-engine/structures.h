@@ -30,7 +30,7 @@ typedef struct {
  * 0 means unassigned, 1 means true, -1 means false.
  */
 typedef struct {
-    int8_t* values; /** Array of size (num_variables + 1). Index 0 is unused. */
+    int8_t* values; /** Array of size num_variables, 0-indexed. 0 = unassigned, 1 = true, -1 = false. */
     uint16_t size;  /** The number of variables. */
 } Assignment;
 

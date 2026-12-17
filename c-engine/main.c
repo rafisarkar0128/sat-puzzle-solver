@@ -6,6 +6,7 @@
  * the brute-force and DPLL solvers.
  */
 
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -13,7 +14,7 @@
 
 #include "brute.h"
 #include "colors.h"
-// #include "dpll.h"
+#include "dpll.h"
 #include "parser.h"
 #include "structures.h"
 
@@ -118,6 +119,11 @@ void run_solver_with_timer(const char* name, bool (*solver_func)(const Formula*,
         printf(GREY "Running %s...\n" RESET, name);
     }
 
+    // calloc used instead of malloc to ensure all values are initialized to 0 (unassigned)
+    solution->values = (int8_t*)calloc(formula->num_variables, sizeof(int8_t));
+    solution->size = formula->num_variables;
+    if (solution->values == NULL) exit(1);  // Handle memory allocation failure
+
     clock_t start_time = clock();
     bool is_sat = solver_func(formula, solution);
     clock_t end_time = clock();
@@ -175,8 +181,13 @@ int main(int argc, char** argv) {
     if (opts.run_dpll) {
         printf(MAGENTA "\nRunning DPLL Algorithm...\n" RESET);
 
-        // TODO: Implement dpll.c and replace this block
-        printf(YELLOW "DPLL solver not yet implemented in C engine.\n" RESET);
+        Assignment solution;
+        solution.values = NULL;
+        solution.size = 0;
+
+        run_solver_with_timer("DPLL", dpll_solve, &formula, &solution, opts.show_timer, opts.show_full);
+
+        free(solution.values);
     }
 
     free_formula(&formula);
