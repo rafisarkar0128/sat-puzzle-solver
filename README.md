@@ -1,11 +1,11 @@
 # 🧠 SAT Puzzle Solver
 
-A visual Boolean Satisfiability (SAT) Solver developed as part of the **CSE173 - Discrete Mathematics** course in the **Department of Electrical & Computer Engineering** at **North South University**. This project encodes combinatorial puzzles into Conjunctive Normal Form (CNF) and utilizes the DPLL algorithm to find satisfying truth assignments.
+A Boolean Satisfiability (SAT) Solver developed as part of the **CSE173 - Discrete Mathematics** course in the **Department of Electrical & Computer Engineering** at **North South University**. This project encodes combinatorial puzzles into Conjunctive Normal Form (CNF) and utilizes the DPLL algorithm to find satisfying truth assignments.
 
 ## 🧪 Project Status
 
-> **🚧 Active Development (Phase 1.5: Refinement & C Engine)** 🚧
-> _The JavaScript core logic (DIMACS parser, brute-force evaluator, and DPLL with Unit Propagation + Pure Literal Elimination) is **fully complete and passing SATLIB benchmarks**. The C engine now includes a working DIMACS parser and brute-force solver, with the DPLL algorithm in progress. Current focus is on finalizing the C DPLL port, running cross-language benchmarks, and preparing the final report._
+> **✅ Phase 1 & Phase 2 Complete — Final Refinement & Submission** 🚧
+> _Both the JavaScript core logic and the C shadow build (DIMACS parser, brute-force solver, and DPLL with Unit Propagation + Pure Literal Elimination) are **fully implemented, tested, and benchmarked against SATLIB instances**. The project is now in its final refinement phase: CLI output ergonomics (file output / TTY-aware colors), README trimming, documentation sync, IEEE style report finalization, and submission preparation._
 
 ## 🎯 Project Goals & Scope
 
@@ -19,17 +19,13 @@ The objective of this project is to design, implement, and visualize a Boolean S
     - Pure Literal Elimination
     - Recursive Backtracking Search
 
-### 2. The Visual Interface (Interactive)
+### 2. The Visual Interface (Interactive) — ❌ Cancelled
 
-_(This is a **planned goal** and is subject to time constraints. The core CLI-based solver is the primary deliverable.)_
-
-- **User Input:** Provide a web-based interface where users can manually type in logic clauses or upload `.cnf` files.
-- **Visualization:** Display the step-by-step execution of the algorithm. Users should be able to see which variables are being assigned `True` or `False`, and watch the algorithm backtrack when it hits a contradiction.
-- **Performance:** Utilize Web Workers to offload the heavy computation, ensuring the browser UI never freezes during complex problem solving.
+_A web-based UI with step-by-step visualization and Web Workers was scoped early on but dropped; the CLI is the sole deliverable._
 
 ### 3. The Performance Benchmark (Experimental)
 
-- **Cross-Language Comparison:** To demonstrate engineering trade-offs, the core solver logic will also be implemented in C. We will benchmark the JavaScript Web Worker implementation against the C implementation to analyze the performance gap between high-level and low-level languages when dealing with NP-Complete problems.
+- **Cross-Language Comparison:** To demonstrate engineering trade-offs, the core solver logic will also be implemented in C. We will benchmark the JavaScript CLI implementation against the C CLI implementation to analyze the performance gap between high-level and low-level languages when dealing with NP-Complete problems.
 
 ## 🛠️ Tech Stack & Architecture
 
@@ -41,33 +37,33 @@ Our project is split into two distinct phases: a functional group prototype and 
 - **Package Manager:** `pnpm` for fast, disk-efficient dependency management.
 - **Code Formatting:** `Prettier` for consistent code style.
 - **CLI Output:** `Chalk` for readable terminal logs during testing.
-- **Frontend UI:** HTML5, CSS3, and Vanilla JavaScript.
-- **Concurrency:** HTML5 **Web Workers** to run the solver in the background.
 - **Data Format:** Standard DIMACS CNF (`.cnf` files).
 - **CLI Architecture:** Accepts file paths via command-line arguments (`process.argv`) with built-in validation and error handling.
-
-> [!NOTE]
-> The main function displays a beautiful CLI interface to get started. The `--timer` option will show a live progress timer, and the `--full` option will display the complete variable assignment without truncation.
 
 ### Phase 2: The Performance Experiment (Shadow Build)
 
 - **Core Logic:** C compiled with `gcc -O3` to demonstrate low-level memory management and execution speed.
-- **Benchmarking:** We will run identical `.cnf` files through both the JavaScript CLI and the C engine to record and visualize the time complexity differences.
-
-> [!NOTE]
-> The C engine is currently a monolithic implementation with all logic in `main.c`. It will be modularized into separate files (`parser.c`, `dpll.c`) in the next phase to improve maintainability and readability.
-> Also there will be aggressive optimizations to keep the memory usages low and stuff like `<stdint.h>` will be used to reduce memory footprint. The C engine will be benchmarked directly against the JavaScript CLI implementation to analyze performance differences.
+- **Memory Discipline:** Fixed-width integer types (`<stdint.h>`) and manual lifecycle management (`init_formula` / `free_formula`) to minimize memory footprint.
+- **Architecture:** Modular C sources (`main.c`, `parser.c`, `structures.c`, `brute.c`, `dpll.c`) with shared headers.
+- **Benchmarking:** Identical `.cnf` files are run through both the JavaScript CLI and the C engine to record and compare time complexity differences.
 
 ## 📚 Learning Outcomes
 
-- **Algorithmic implementation:** Implementing the DPLL algorithm with Unit Propagation and Pure Literal Elimination.
-- **Low-level programming:** Writing a memory-efficient C engine to benchmark against the JavaScript implementation.
-- **File parsing:** Building a robust DIMACS CNF parser that handles real-world SATLIB benchmark files.
-- **CLI design:** Creating a modular command-line interface with argument parsing, live timers, and safety guards.
-- **Software architecture:** Structuring the codebase to separate the core logic, the CLI, and the (planned) UI.
-- **Documentation:** Writing clear, accessible technical documentation for complex algorithms.
+- **Propositional logic & CNF:** Translating logical formulas into Conjunctive Normal Form and representing them as DIMACS clauses.
+- **Inference rules in practice:** Implementing unit propagation as a direct computational analogue of _modus ponens_ and _disjunctive syllogism_, and recognizing how pure literal elimination exploits polarity.
+- **Exhaustive proof by contradiction:** Implementing backtracking search to construct an UNSAT proof by exhaustively showing every branch leads to a contradiction.
+- **Algorithmic implementation:** Implementing the DPLL algorithm with Unit Propagation and Pure Literal Elimination in both JavaScript and C.
+- **Low-level programming:** Writing a memory-efficient C engine (fixed-width integers, manual lifecycle management) and benchmarking it against the JavaScript implementation.
+- **File parsing:** Building a robust DIMACS CNF parser that handles real-world SATLIB benchmark files in both languages.
+- **CLI design:** Creating a modular command-line interface with argument parsing (`--brute`, `--dpll`, `--full`), safety guards, and truncation control.
+- **Cross-language benchmarking:** Automating batch execution through a dedicated Node.js benchmark runner (`pnpm benchmark`) with engine selection, file limits, output redirection, and ANSI-cleaned logs for comparing JavaScript vs C performance on identical SATLIB instances.
+- **Software architecture:** Structuring the codebase to separate core logic, CLI, and the C shadow build into modular files.
+- **Documentation:** Writing clear, accessible technical documentation for complex algorithms (theory, implementation, and benchmarks).
 
-### 🗂️ Current Folder Structure
+### 🗂️ Folder Structure (Tentative, subject to change with refinement)
+
+> [!NOTE]
+> _This will made to be more consise and give overview of the folder not the files inside, which will be moved to docs/project-structure.md in future._
 
 ```text
 sat-puzzle-solver/
@@ -76,11 +72,7 @@ sat-puzzle-solver/
 │   ├── parser.js               # DIMACS CNF file parser
 │   ├── evaluator.js            # Brute-force boolean logic evaluation
 │   └── dpll.js                 # DPLL algorithm implementation
-├── ui/                         # [Stretch Goal] Frontend interface (Pending time constraints)
-│   ├── index.html
-│   ├── style.css
-│   └── app.js
-├── c-engine/                   # [Partially Implemented] C implementation of the DPLL algorithm
+├── c-engine/                   # C implementation of the solver (shadow build)
 │   ├── main.c                  # CLI entry point and orchestrator
 │   ├── structures.c            # Lifecycle functions for Formula struct
 │   ├── structures.h            # Contains the `typedef struct` definitions
@@ -88,14 +80,18 @@ sat-puzzle-solver/
 │   ├── parser.h                # Declares the parser functions
 │   ├── brute.c                 # Brute-force truth-table solver
 │   ├── brute.h                 # Declares the brute-force functions
-│   ├── dpll.c                  # DPLL algorithm implementation (Placeholder)
+│   ├── dpll.c                  # DPLL algorithm implementation
 │   ├── dpll.h                  # Declares the DPLL functions
-│   ├── colors.h                # ANSI color codes (optional terminal styling)
+│   ├── colors.h                # ANSI color codes (optional terminal styling subject to change)
 │   └── Makefile                # Compiles all .c files together
-├── results/                    # Benchmark output files (Gitignored)
+├── results/                    # Benchmark output files (subject to change with new benchmark runner)
 │   ├── js_results_10.txt       # Example: JS benchmark results
 │   └── c_results_10.txt        # Example: C benchmark results
-├── runall.sh                   # Automated benchmark runner script
+├── benchmark/                  # [Planning] Automated benchmarking scripts
+│   ├── index.js                # Entry point: parses flags, finds files, runs engine
+│   ├── runner.js               # Spawns JS or C solver, captures timing, cleans output
+│   └── reporter.js             # Writes results to file, strips ANSI, prints summary
+├── runall.sh                   # Automated benchmark runner script (will be deprecated in favor of benchmark/index.js)
 ├── tests/                      # DIMACS test cases (.cnf files)
 │   ├── sample.cnf              # Basic 3-variable test
 │   ├── sample2.cnf             # 2-variable unique solution test
@@ -107,11 +103,16 @@ sat-puzzle-solver/
 │   ├── uf50.218/               # Raw SATLIB 50-var dataset (Gitignored)
 │   └── uuf50.218/              # Raw SATLIB 50-var UNSAT dataset (Gitignored)
 ├── docs/                       # Documentation and algorithm explanations
+├── archive/                    # Archived SATLIB datasets (compressed tar.gz format)
 ├── package.json                # Project metadata and dependencies
 ├── pnpm-lock.yaml              # Locked dependency versions
-├── README.md
+├── .prettierrc.json            # Prettier configuration
+├── .prettierignore             # Prettier ignore patterns
+├── README.md                   # Project overview and landing page
 ├── LICENSE
+├── .gitattributes
 └── .gitignore
+
 ```
 
 ## 🗺️ Development Roadmap (Target Deadline: Dec 20, 2026)
@@ -121,21 +122,21 @@ Given the tight schedule here is our focused, week-by-week execution plan:
 - **Week 1 (Nov 16 - Nov 22): Setup & Foundation**
     - [x] Initialize GitHub repo, licenses, and folder structure.
     - [x] Implement DIMACS `.cnf` parser (Read file, parse variables, and clauses).
-    - [ ] (Stretch Goal) Build basic UI skeleton (Input box, display area, Solve button).
+    - [ ] (cancelled) Build basic UI skeleton (Input box, display area, Solve button).
 - **Week 2 (Nov 23 - Nov 29): The Brute Force & DPLL Core**
     - [x] Implement brute-force solver (to validate parser).
     - [x] Begin DPLL algorithm implementation in JavaScript.
-    - [ ] (Stretch Goal) Wire up the Web Worker to connect the UI to the Core.
+    - [ ] (cancelled) Wire up the Web Worker to connect the UI to the Core.
 - **Week 3 (Nov 30 - Dec 6): Algorithm Polish & Testing**
     - [x] Implement Unit Propagation in DPLL.
     - [x] Implement Pure Literal Elimination in DPLL.
-    - [x] Add backtracking logic (Already implemented, but can refine).
+    - [x] Add backtracking logic (complete).
     - [x] Test against standard SATLIB benchmark files.
 - **Week 4 (Dec 7 - Dec 13): The C Shadow Build & UI Polish**
-    - [x] Port DPLL algorithm to C. (Brute-force complete; DPLL in progress.)
+    - [x] Port DPLL algorithm to C. (complete)
     - [x] Implement automated benchmarking script (`runall.sh`).
-    - [ ] Benchmark JS vs C solver times.
-    - [ ] (Stretch Goal) Finalize UI visualizations (show variable assignments clearly).
+    - [x] Benchmark JS vs C solver times.
+    - [ ] (cancelled) Finalize UI visualizations (show variable assignments clearly).
 - **Week 5 (Dec 14 - Dec 19): Documentation & Final Submission**
     - [ ] Write final report and architecture docs. (Partially done)
     - [ ] Record demo video / prepare final presentation.
@@ -161,7 +162,7 @@ Unknown flag → Prints usage instructions and exits.
 Variables > 25 → Skips brute-force solver (warns user).
 ```
 
-### Benchmark Test Cases
+### Benchmark Test Cases (Sample and is going to be expanded with more SATLIB instances)
 
 | File                      | Variables | Clauses | Expected Result | Solver |
 | ------------------------- | --------- | ------- | --------------- | ------ |
@@ -176,13 +177,14 @@ Variables > 25 → Skips brute-force solver (warns user).
 
 This project is collaboratively developed by:
 
-- **[Md. Rafi Sarkar](https://github.com/rafisarkar0128)** - Lead Architect & Core Algorithm Developer (JavaScript DPLL & C Benchmark)
-- **[Irfan Chowdhury](https://github.com/IrfanGalib)** - Frontend UI Developer
-- **[Team Member 3 Name]** - Integration & Documentation <!--(Web Worker bridging, Testing, & Final Report)-->
+- **[Md. Rafi Sarkar](https://github.com/rafisarkar0128)**
+- **[Irfan Chowdhury](https://github.com/IrfanGalib)**
+- **Saffat Wahid**
 
 ## 🚀 Quick Start
 
-_Note: The project is currently in active development. Full installation instructions will be updated as code is pushed._
+> [!NOTE]
+> _The project is currently in refinement phase. CLI options are subject to change behavior, more options could be added or removed._
 
 ### Prerequisites
 
@@ -209,9 +211,6 @@ pnpm install # or npm install if you prefer
 # Run the solver with a DIMACS CNF file (runs both solvers)
 node src/main.js path/to/your/file.cnf
 
-# Run only DPLL with the live timer enabled
-node src/main.js --dpll --timer ./tests/satlib_50vars_sat.cnf
-
 # Show the full variable assignment (no truncation)
 node src/main.js --dpll --full ./tests/satlib_50vars_sat.cnf
 
@@ -230,6 +229,8 @@ pnpm test
 
 ### (Optional) C Engine Compilation
 
+_Note: The C engine behaves identically to the JavaScript engine for all error cases._
+
 ```bash
 # Navigate to the C engine directory
 cd c-engine
@@ -247,9 +248,6 @@ make
 make clean # or rm sat-solver
 ```
 
-> [!NOTE]
-> The C engine behaves identically to the JavaScript engine for all error cases. The only difference is that the C engine does not currently support the live timer (--timer), as that would require multi-threading.
-
 ### 📦 Benchmark Dataset (SATLIB)
 
 The full SATLIB benchmark suite is **not** included directly in this repository to keep the clone size small. Instead, the raw datasets are provided as compressed archives in the `archive/` folder.
@@ -264,7 +262,10 @@ tar -xzf uf50-218.tar.gz -C ../tests/
 tar -xzf uuf50-218.tar.gz -C ../tests/
 ```
 
-### 📊 Automated Benchmarking
+> [!NOTE]
+> _The benchmark datasets are provided for testing purposes only. Please ensure you have the necessary permissions to use these datasets._
+
+### 📊 Automated Benchmarking (CLI, Subject to Change)
 
 The project includes a shell script (`runall.sh`) to run the solver against a directory of `.cnf` files and capture the results.
 
@@ -277,6 +278,9 @@ The project includes a shell script (`runall.sh`) to run the solver against a di
 # Run 100 tests from the uuf50.218 directory using the JavaScript engine
 ./runall.sh ./tests/uuf50.218 --limit 10  --engine js --output results/js_results.txt
 ```
+
+> [!NOTE]
+> _The `runall.sh` script is a temporary solution. A more robust Node.js benchmark runner is planned for future releases._
 
 ## 📚 References & Resources
 
@@ -293,6 +297,9 @@ The project includes a shell script (`runall.sh`) to run the solver against a di
 - [Makefile Tutorial](https://www.gnu.org/software/make/manual/make.html)
 
 ### 📖 Project Documentation
+
+> [!NOTE]
+> _This documentation is a work in progress and will be shifted to a website hosted with github.io domain. Also, most of the stuff shown here would be shifted to docs with more details._
 
 - [Documentation Home](./docs/index.md)
 - [Architecture Overview](./docs/architecture.md)
@@ -319,6 +326,13 @@ The project includes a shell script (`runall.sh`) to run the solver against a di
 
 > [!IMPORTANT]
 > This project is a part of the **CSE173 - Discrete Mathematics** course at **North South University**. It is intended for educational purposes and to demonstrate the practical application of theoretical concepts in computer science. Software design, algorithmic efficiency, and code readability are prioritized over production-level robustness. And all copyright and intellectual property rights belong to the respective authors and contributors.
+
+## 🔭 Future Work
+
+- **Web UI (preferred next step):** A browser-based visualizer using the existing JavaScript solver modules and Web Workers. Chosen over a native C GUI because HTML/JS gives layout, styling, and threading with far less boilerplate.
+- **Native C GUI (alternative):** GTK or Qt binding to the C engine. Deferred because widget management and cross-platform packaging add significant overhead compared to the web approach.
+- **Solver optimizations:** Watched-literal propagation and conflict-driven clause learning (CDCL).
+- **Parser Improvements:** Support for incremental SAT solving and more robust error handling.
 
 ## 📄 License
 

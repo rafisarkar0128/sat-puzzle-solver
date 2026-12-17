@@ -16,13 +16,13 @@ All benchmarks were run on the same dedicated workstation. The exact hardware an
 ### Software
 
 - **OS:** Fedora Linux 45 (KDE Plasma Desktop)
-- **Kernel:** 7.3.8-300.fc45.x86_64
+- **Kernel:** 7.3.9-300.fc45.x86_64
 - **JavaScript Runtime:** Node.js v26.15.0
 - **C Compiler:** GCC 16.2.1 with `-O3` optimization
 
 ## 2. Methodology
 
-To ensure a fair comparison, both solvers were tested on the exact same hardware using identical DIMACS CNF files from the SATLIB benchmark suite (University of British Columbia).
+To ensure a fair comparison, both solvers were tested on the exact same hardware using identical DIMACS CNF files from the SATLIB benchmark suite ([University of British Columbia](https://www.cs.ubc.ca/~hoos/SATLIB/benchm.html)).
 
 - **JavaScript (CLI):** Run using `node src/main.js --dpll <file>`.
 - **C (CLI):** Compiled using `gcc -O3 -std=c11` and run as `./sat-solver --dpll <file>`.

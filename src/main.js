@@ -15,7 +15,6 @@ function printUsage() {
     console.log(chalk.cyan('\nOptions:'));
     console.log(chalk.white('  --brute    Run only the Brute Force solver'));
     console.log(chalk.white('  --dpll     Run only the DPLL solver'));
-    console.log(chalk.white('  --timer    Enable live progress timer (useful for Brute Force)'));
     console.log(chalk.white('  --full     Show the complete variable assignment (no truncation)'));
     console.log(chalk.white('  (default)  Run both (Brute Force skipped if > 25 variables)'));
     console.log(chalk.cyan('\nExample:'));
@@ -23,32 +22,48 @@ function printUsage() {
 }
 
 /**
- * Runs a function once, optionally showing a live elapsed-time line.
- * @param {string} name - The name of the operation being timed.
- * @param {()=>any} fn - The function to execute and time.
- * @param {boolean} [showLiveTimer] - Whether to show the live timer.
- * @returns
+ * @typedef {Object<number, boolean>} AssignmentObject - A mapping of variable numbers to their boolean assignments.
+ * @property {number} key - The variable number.
+ * @property {boolean} value - The assigned boolean value (true or false).
  */
-function runWithTimer(name, fn, showLiveTimer = false) {
-    /** @type {NodeJS.Timeout | undefined} */
-    let timer;
 
-    if (showLiveTimer) {
-        timer = setInterval(() => {
-            const elapsed = ((performance.now() - start) / 1000).toFixed(1);
-            process.stdout.write(`\r${chalk.gray(`[${name}] Running... ${elapsed}s`)}`);
-        }, 100);
+/**
+ * Prints the result of a SAT solving operation.
+ * @param {string} name - The name of the solver.
+ * @param {AssignmentObject} result - The result of the solving operation.
+ * @param {boolean} showFull - Whether to show the full result.
+ */
+function printResult(name, result, showFull) {
+    if (result) {
+        console.log(chalk.green(`${name} SATISFIABLE!`));
+        if (Object.keys(result).length > 20 && !showFull) {
+            const partial = Object.fromEntries(Object.entries(result).slice(0, 5));
+            console.log(partial, '... (truncated)');
+        } else {
+            console.log(result);
+        }
+    } else {
+        console.log(chalk.red(`${name} UNSATISFIABLE.`));
     }
+}
 
+/**
+ * Runs a solver function and measures the time taken.
+ * @param {'BRUTE' | 'DPLL'} mode - The mode of the operation being timed.
+ * @param {Object} parseData - The parsed data from the CNF file.
+ * @returns {{ result: AssignmentObject, timeTaken: string }} - The result and time taken in milliseconds.
+ */
+function runSolver(mode, parseData) {
     const start = performance.now();
-    const result = fn();
-    const end = performance.now();
+    let result;
 
-    if (timer) {
-        clearInterval(timer);
-        process.stdout.write('\r' + ' '.repeat(50) + '\r'); // Clear line
+    if (mode === 'BRUTE') {
+        result = bruteForceSolve(parseData.numVariables, parseData.clauses);
+    } else {
+        result = dpll(parseData.clauses, parseData.numVariables);
     }
 
+    const end = performance.now();
     const timeTaken = (end - start).toFixed(3);
     return { result, timeTaken };
 }
@@ -58,11 +73,10 @@ function runWithTimer(name, fn, showLiveTimer = false) {
  * @param {string} filePath - The path to the CNF file.
  * @param {boolean} runBrute - Whether to run the Brute Force solver.
  * @param {boolean} runDpll - Whether to run the DPLL solver.
- * @param {boolean} showLiveTimer - Whether to show the live timer.
  * @param {boolean} showFullResult - Whether to show the full result.
  * @returns {void}
  */
-function processFile(filePath, runBrute, runDpll, showLiveTimer, showFullResult) {
+function processFile(filePath, runBrute, runDpll, showFullResult) {
     console.log(chalk.blue(`\n--- Analyzing: ${path.basename(filePath)} ---`));
 
     // Check if the file exists before attempting to read it
@@ -93,48 +107,28 @@ function processFile(filePath, runBrute, runDpll, showLiveTimer, showFullResult)
             );
         } else {
             console.log(chalk.yellow('\nRunning Brute Force Solver...'));
-            const { result, timeTaken } = runWithTimer(
-                'Brute',
-                () => bruteForceSolve(parsedData.numVariables, parsedData.clauses),
-                showLiveTimer,
-            );
-            console.log(result ? chalk.green('Brute SATISFIABLE!') : chalk.red('Brute UNSATISFIABLE.'), result ?? '');
+            const { result, timeTaken } = runSolver('BRUTE', parsedData);
+            printResult('Brute Force', result, showFullResult);
             console.log(chalk.gray(`Time: ${timeTaken} ms`));
         }
     }
 
     if (runDpll) {
         console.log(chalk.magenta('\nRunning DPLL Algorithm...'));
-        const { result, timeTaken } = runWithTimer(
-            'DPLL',
-            () => dpll(parsedData.clauses, parsedData.numVariables),
-            showLiveTimer,
-        );
-
-        if (result) {
-            console.log(chalk.green('DPLL SATISFIABLE!'));
-            if (parsedData.numVariables > 20 && !showFullResult) {
-                const partial = Object.fromEntries(Object.entries(result).slice(0, 5));
-                console.log(partial, '... (truncated)');
-            } else {
-                console.log(result);
-            }
-        } else {
-            console.log(chalk.red('DPLL UNSATISFIABLE.'));
-        }
+        const { result, timeTaken } = runSolver('DPLL', parsedData);
+        printResult('DPLL', result, showFullResult);
         console.log(chalk.gray(`Time: ${timeTaken} ms`));
     }
 }
 
 /**
- * Main entry point for the CLI application. Parses command-line arguments and processes each specified CNF file.
+ * Main entry point for the CLI application.
  */
 function main() {
     const args = process.argv.slice(2);
 
     const runBruteFlag = args.includes('--brute');
     const runDpllFlag = args.includes('--dpll');
-    const showLiveTimer = args.includes('--timer');
     const showFullResult = args.includes('--full');
 
     const runBrute = runBruteFlag || (!runBruteFlag && !runDpllFlag);
@@ -148,7 +142,7 @@ function main() {
     }
 
     for (const file of files) {
-        processFile(file, runBrute, runDpll, showLiveTimer, showFullResult);
+        processFile(file, runBrute, runDpll, showFullResult);
     }
 }
 
