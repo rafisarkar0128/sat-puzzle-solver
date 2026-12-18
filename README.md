@@ -279,6 +279,14 @@ The project includes a shell script (`runall.sh`) to run the solver against a di
 ./runall.sh ./tests/uuf50.218 --limit 10  --engine js --output results/js_results.txt
 ```
 
+```bash
+# get used to the cli
+pnpm benchmark --help
+
+# Run 10 tests from the uf20.91 directory using the C engine
+pnpm benchmark ./tests/uf20.91 --limit 10 --engine js --output results/js_results.txt
+```
+
 > [!NOTE]
 > _The `runall.sh` script is a temporary solution. A more robust Node.js benchmark runner is planned for future releases._
 
