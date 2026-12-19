@@ -187,7 +187,7 @@ pnpm benchmark --random --limit 25 --json --detailed
 
 - **[Md. Rafi Sarkar](https://github.com/rafisarkar0128)**
 - **[Irfan Chowdhury](https://github.com/IrfanGalib)**
-- **Saffat Wahid**
+- **[Saffat Wahid](https://github.com/saffat111)**
 
 ## 📚 References & Further Reading
 
