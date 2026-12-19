@@ -17,7 +17,7 @@ export interface Result {
     reason?: string;
 
     /** Solver status. */
-    status: 'SAT' | 'UNSAT' | 'SKIPPED';
+    status: 'SAT' | 'UNSAT' | 'SKIPPED' | 'ERROR';
 }
 
 /**
@@ -43,10 +43,10 @@ export interface Stat {
     maxTimeMs: number | null;
 
     /** Median solve time. */
-    medianTimeMs: number;
+    medianTimeMs: number | null;
 
     /** Mean solve time (same as avgTimeMs). */
-    meanTimeMs: number;
+    meanTimeMs: number | null;
 
     /** Number of skipped files. */
     skipped: number;
@@ -148,7 +148,8 @@ export interface ParsedArguments {
 export interface BenchmarkResult {
     result: Record<number, boolean> | null;
     timeMs: number;
-    status: 'SAT' | 'UNSAT';
+    status: 'SAT' | 'UNSAT' | 'SKIPPED' | 'ERROR';
+    reason?: string;
 }
 
 /**
@@ -158,6 +159,7 @@ export function runJs(
     mode: 'dpll' | 'brute',
     parsedData: {
         numVariables: number;
+        numClauses: number;
         clauses: number[][];
     },
 ): BenchmarkResult;
@@ -210,3 +212,23 @@ export function parseFile(filePath: string): {
  * Prints a human-readable summary table.
  */
 export function printHumanSummary(summary: Summary): void;
+
+/**
+ * Creates a new stats object.
+ */
+export function createStatObject(): Stat;
+
+/**
+ * Saves the statistics to a file.
+ */
+export function saveStat(engine, mode, fullStats, fileName, solution): void;
+
+/**
+ * Computes mean/median/min/max timing stats for one result set
+ */
+function computeTimeStats(results, stats): void;
+
+/**
+ * Calculates statistics for a set of benchmark results
+ */
+export function calculateStats(fullStats): void;

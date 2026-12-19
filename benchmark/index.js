@@ -3,17 +3,9 @@ import chalk from 'chalk';
 
 import fs from 'fs';
 
-import {
-    printUsage,
-    parseArguments,
-    applyDefaults,
-    resolveCnfFiles,
-    getNumVariables,
-    parseFile,
-    printHumanSummary,
-    createStatObject,
-    calculateStats,
-} from './util.js';
+import { printUsage, applyDefaults, resolveCnfFiles, getNumVariables, printHumanSummary } from './util.js';
+import { parseArguments, parseFile } from './parser.js';
+import { createStatObject, calculateStats, saveStat } from './stats.js';
 import { validateArguments } from './validate.js';
 import { runC, runJs } from './runners.js';
 
@@ -109,52 +101,39 @@ function main() {
         const fileName = file.split(path.sep).pop();
         if (args.verbose) console.log(chalk.white(`Benchmarking file: ${fileName}`));
 
-        let solution;
+        let solution = {};
         const parsedData = parseFile(file);
+        let hasErrorOccurred = parsedData instanceof Error;
+
+        if (args.verbose && hasErrorOccurred) {
+            console.log(chalk.red(`Error parsing file "${fileName}": ${parsedData.message}`));
+        }
 
         if (engines.includes('js')) {
             if (modes.includes('dpll')) {
-                solution = runJs('dpll', parsedData);
-                const status = solution.status ?? (solution.result ? 'SAT' : 'UNSAT');
-                fullStats.results.js.dpll.push({ ...solution, file: fileName, status });
+                if (hasErrorOccurred) {
+                    solution = { result: null, timeMs: 0, status: 'ERROR', reason: parsedData.message };
+                    saveStat('js', 'dpll', fullStats, fileName, solution);
+                } else {
+                    solution = runJs('dpll', parsedData);
+                    saveStat('js', 'dpll', fullStats, fileName, solution);
+                }
 
-                fullStats.summary.js.dpll.totalFiles += 1;
-                fullStats.summary.js.dpll.totalTimeMs += solution.timeMs;
-                fullStats.summary.js.dpll.minTimeMs = Math.min(fullStats.summary.js.dpll.minTimeMs, solution.timeMs);
-                fullStats.summary.js.dpll.maxTimeMs = Math.max(fullStats.summary.js.dpll.maxTimeMs, solution.timeMs);
-
-                if (status === 'SAT') fullStats.summary.js.dpll.sat += 1;
-                else if (status === 'UNSAT') fullStats.summary.js.dpll.unsat += 1;
-
-                if (args.verbose) {
+                if (args.verbose && !hasErrorOccurred) {
                     console.log(chalk.green(`Result for dpll on ${fileName}:`), solution.result);
                     console.log(chalk.white(`Time taken: ${solution.timeMs.toFixed(3)} ms`));
                 }
             }
             if (modes.includes('brute')) {
-                solution = runJs('brute', parsedData);
-                const status = solution.status ?? (solution.result ? 'SAT' : 'UNSAT');
-                fullStats.results.js.brute.push({ ...solution, file: fileName, status });
-
-                fullStats.summary.js.brute.totalFiles += 1;
-                if (status === 'SAT' || status === 'UNSAT') {
-                    fullStats.summary.js.brute.totalTimeMs += solution.timeMs;
-                    fullStats.summary.js.brute.minTimeMs = Math.min(
-                        fullStats.summary.js.brute.minTimeMs,
-                        solution.timeMs,
-                    );
-                    fullStats.summary.js.brute.maxTimeMs = Math.max(
-                        fullStats.summary.js.brute.maxTimeMs,
-                        solution.timeMs,
-                    );
+                if (hasErrorOccurred) {
+                    solution = { result: null, timeMs: 0, status: 'ERROR', reason: parsedData.message };
+                    saveStat('js', 'brute', fullStats, fileName, solution);
+                } else {
+                    solution = runJs('brute', parsedData);
+                    saveStat('js', 'brute', fullStats, fileName, solution);
                 }
 
-                if (status === 'ERROR') fullStats.summary.js.brute.errors += 1;
-                if (status === 'SKIPPED') fullStats.summary.js.brute.skipped += 1;
-                if (status === 'SAT') fullStats.summary.js.brute.sat += 1;
-                if (status === 'UNSAT') fullStats.summary.js.brute.unsat += 1;
-
-                if (args.verbose) {
+                if (args.verbose && !hasErrorOccurred) {
                     console.log(chalk.green(`Result for brute on ${fileName}:`), solution.result);
                     console.log(chalk.white(`Time taken: ${solution.timeMs.toFixed(3)} ms`));
                 }

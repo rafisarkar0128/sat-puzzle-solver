@@ -54,7 +54,7 @@ export function validateArguments(args) {
             if (!fs.existsSync(resolvedDir) || !fs.statSync(resolvedDir).isDirectory()) {
                 console.error(chalk.red(`Error: Directory "${resolvedDir}" does not exist or is not a directory.`));
                 console.error(
-                    chalk.yellow(`Hint: Quote glob patterns so the shell does not expand them: --dir "tests/**/*.cnf"`),
+                    chalk.yellow(`Hint: Quote glob patterns so the shell does not expand them: --dir "tests/*/*.cnf"`),
                 );
                 process.exit(1);
             }

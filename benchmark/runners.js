@@ -28,8 +28,9 @@ export function runJs(mode, parsedData) {
         result = dpll(parsedData.clauses, parsedData.numVariables);
     }
 
+    const status = result ? 'SAT' : 'UNSAT';
     const timeMs = performance.now() - start;
-    return { result, timeMs };
+    return { result, timeMs, status };
 }
 
 /**
@@ -55,8 +56,8 @@ export function runC(mode, filePath) {
             }
 
             const clean = stdout.replace(/\x1b\[[0-9;]*m/g, '');
-            const result = clean.includes('UNSATISFIABLE') ? 'UNSAT' : 'SAT';
-            resolve({ result, timeMs });
+            const status = clean.includes('UNSATISFIABLE') ? 'UNSAT' : 'SAT';
+            resolve({ result: null, timeMs, status }); // result: null — the binary's stdout isn't parsed into an assignment yet
         });
 
         child.on('error', reject);

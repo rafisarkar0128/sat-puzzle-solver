@@ -3,7 +3,6 @@ import path from 'path';
 import chalk from 'chalk';
 import { globSync } from 'glob';
 
-import { parseDimacs } from '../src/parser.js';
 import { isGlobPattern } from './validate.js';
 
 /**
@@ -68,105 +67,28 @@ export function printUsage() {
 }
 
 /**
- * Parses the command-line arguments.
- * @param {string[]} argv - The command-line arguments.
- * @returns {import("./index").ParsedArguments} The parsed arguments.
- */
-export function parseArguments(argv) {
-    let args = {};
-
-    if (!argv || argv.length === 0) {
-        return args;
-    }
-
-    for (let i = 0; i < argv.length; i++) {
-        const arg = argv[i];
-
-        switch (arg) {
-            case '--file':
-                args.file = argv[++i];
-                break;
-            case '--dir':
-                args.dir = argv[++i];
-                break;
-            case '--engine':
-                args.engine = argv[++i];
-                break;
-            case '--both':
-                args.both = true;
-                break;
-            case '--mode':
-                args.mode = argv[++i];
-                break;
-            case '--limit':
-                args.limit = parseInt(argv[++i], 10);
-                break;
-            case '--max-vars':
-                args.maxVars = parseInt(argv[++i], 10);
-                break;
-            case '--random':
-                args.random = true;
-                break;
-            case '--json':
-                args.json = true;
-                break;
-            case '--detailed':
-                args.detailed = true;
-                break;
-            case '--output':
-                args.output = argv[++i];
-                break;
-            case '--verbose':
-                args.verbose = true;
-                break;
-            default:
-                if (arg.startsWith('--')) {
-                    console.warn(chalk.yellow(`Warning: Unknown argument "${arg}"`));
-                }
-                break;
-        }
-    }
-
-    return args;
-}
-
-/**
  * Applies default values to parsed arguments where not specified.
  * @param {import("./index").ParsedArguments} args - The parsed arguments.
  * @returns {import("./index").ParsedArguments} The arguments with defaults applied.
  */
 export function applyDefaults(args) {
-    if (!args.file && !args.dir) {
-        args.dir = './tests';
-    }
+    if (!args.file && !args.dir) args.dir = './tests';
 
-    if (!args.engine && !args.both) {
-        args.engine = 'js';
-    }
+    if (!args.engine && !args.both) args.engine = 'js';
 
-    if (!args.mode) {
-        args.mode = 'dpll';
-    }
+    if (!args.mode) args.mode = 'dpll';
 
-    if (args.limit === undefined) {
-        args.limit = 10;
-    }
+    if (args.limit === undefined) args.limit = 10;
 
-    if (args.random === undefined) {
-        args.random = false;
-    }
+    if (args.random === undefined) args.random = false;
 
-    if (args.json === undefined) {
-        args.json = false;
-    }
+    if (args.json === undefined) args.json = false;
 
-    if (args.detailed === undefined) {
-        args.detailed = false;
-    }
+    if (args.detailed === undefined) args.detailed = false;
 
-    if (args.verbose === undefined) {
-        args.verbose = false;
-    }
+    if (args.verbose === undefined) args.verbose = false;
+
+    if (path.extname(args.output).toLowerCase() !== '.json') args.output = `${args.output}.json`;
 
     return args;
 }
@@ -177,8 +99,10 @@ export function applyDefaults(args) {
  * @returns {string[]} Sorted list of absolute file paths.
  */
 export function resolveCnfFiles(target) {
-    const pattern = isGlobPattern(target) ? target : path.join(target, '**/*.cnf');
-    return globSync(pattern, { cwd: process.cwd(), absolute: true }).sort();
+    const pattern = isGlobPattern(target) ? target : `${target.replace(/\\/g, '/')}/**/*.cnf`;
+    return globSync(pattern, { cwd: process.cwd(), absolute: true })
+        .sort()
+        .filter((file) => fs.statSync(file).isFile() && path.extname(file).toLowerCase() === '.cnf');
 }
 
 /**
@@ -190,35 +114,6 @@ export function getNumVariables(filePath) {
     const content = fs.readFileSync(filePath, 'utf8');
     const match = content.match(/^p\s+cnf\s+(\d+)\s+\d+/m);
     return match ? parseInt(match[1], 10) : null;
-}
-
-/**
- * Parses a .cnf file.
- * @param {string} filePath - The path to the .cnf file.
- * @returns {Object} The parsed data.
- */
-export function parseFile(filePath) {
-    const content = fs.readFileSync(filePath, 'utf8');
-    return parseDimacs(content);
-}
-
-/**
- * Creates a new stats object.
- * @returns {import("./index").Stat} The new stats object.
- */
-export function createStatObject() {
-    return {
-        totalFiles: 0,
-        sat: 0,
-        unsat: 0,
-        totalTimeMs: 0,
-        minTimeMs: Infinity,
-        maxTimeMs: -Infinity,
-        medianTimeMs: 0,
-        meanTimeMs: 0,
-        skipped: 0,
-        errors: 0,
-    };
 }
 
 /**
@@ -284,11 +179,13 @@ export function printHumanSummary(fullStats, args) {
         console.log(chalk.white(`UNSAT:    ${s.unsat ?? 0}`));
         console.log(chalk.white(`Errors:   ${s.errors ?? 0}`));
         console.log(chalk.white(`Skipped:  ${s.skipped ?? 0}`));
-        console.log(chalk.white('Time (ms):'));
+        console.log(chalk.white(`Time (ms):`));
         console.log(chalk.white(`  min:    ${formatNumber(s.minTimeMs)}`));
         console.log(chalk.white(`  median: ${formatNumber(s.medianTimeMs)}`));
         console.log(chalk.white(`  mean:   ${formatNumber(s.meanTimeMs)}`));
         console.log(chalk.white(`  max:    ${formatNumber(s.maxTimeMs)}`));
+        console.log(chalk.white(`  total:  ${formatNumber(s.totalTimeMs)}`));
+        console.log(chalk.white(`\nBenchmark Time (ms):  ${fullStats.summary.totalTimeMs ?? 0}`));
         console.log();
         return;
     }
@@ -304,6 +201,7 @@ export function printHumanSummary(fullStats, args) {
         { key: 'median', label: 'Median(ms)', width: 11 },
         { key: 'mean', label: 'Mean(ms)', width: 10 },
         { key: 'max', label: 'Max(ms)', width: 9 },
+        { key: 'total', label: 'Total(ms)', width: 9 },
     ];
 
     const header = ['Engine'.padEnd(7), 'Mode'.padEnd(6), ...cols.map((c) => c.label.padStart(c.width))];
@@ -316,11 +214,12 @@ export function printHumanSummary(fullStats, args) {
             sat: s.sat ?? 0,
             unsat: s.unsat ?? 0,
             errors: s.errors ?? 0,
-            skip: s.skip ?? 0,
+            skip: s.skipped ?? 0,
             min: formatNumber(s.minTimeMs),
             median: formatNumber(s.medianTimeMs),
             mean: formatNumber(s.meanTimeMs),
             max: formatNumber(s.maxTimeMs),
+            total: formatNumber(s.totalTimeMs),
         };
 
         const row = [
@@ -332,6 +231,7 @@ export function printHumanSummary(fullStats, args) {
         console.log(row.join('  '));
     }
 
+    console.log(chalk.white(`\nBenchmark Time (ms):  ${(fullStats.summary.totalTimeMs ?? 0).toFixed(3)}`));
     console.log();
 }
 
@@ -346,18 +246,30 @@ export function calculateStats(fullStats) {
 
     jsDpllStats.meanTimeMs = (jsDpllStats.totalTimeMs ?? 0) / (jsDpllStats.totalFiles ?? 1);
 
-    let times = jsDpllResults.map((e) => e.timeMs);
-    let sorted = [...times].sort((a, b) => a - b);
-    let mid = Math.floor(sorted.length / 2);
-    jsDpllStats.medianTimeMs = sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+    const jsDpllTimes = jsDpllResults.map((e) => e.timeMs).sort((a, b) => a - b);
+    const jsDpllTimesMid = Math.floor(jsDpllTimes.length / 2);
+
+    if (jsDpllTimes.length === 0) {
+        jsDpllStats.medianTimeMs = 0;
+    } else if (jsDpllTimes.length % 2 === 0) {
+        jsDpllStats.medianTimeMs = (jsDpllTimes[jsDpllTimesMid - 1] + jsDpllTimes[jsDpllTimesMid]) / 2;
+    } else {
+        jsDpllStats.medianTimeMs = jsDpllTimes[jsDpllTimesMid];
+    }
 
     const jsBruteResults = fullStats.results.js.brute;
     const jsBruteStats = fullStats.summary.js.brute;
 
     jsBruteStats.meanTimeMs = (jsBruteStats.totalTimeMs ?? 0) / (jsBruteStats.totalFiles ?? 1);
 
-    times = jsBruteResults.map((e) => e.timeMs);
-    sorted = [...times].sort((a, b) => a - b);
-    mid = Math.floor(sorted.length / 2);
-    jsBruteStats.medianTimeMs = sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+    const jsBruteTimes = jsBruteResults.map((e) => e.timeMs).sort((a, b) => a - b);
+    const jsBruteTimesMid = Math.floor(jsBruteTimes.length / 2);
+
+    if (jsBruteTimes.length === 0) {
+        jsBruteStats.medianTimeMs = 0;
+    } else if (jsBruteTimes.length % 2 === 0) {
+        jsBruteStats.medianTimeMs = (jsBruteTimes[jsBruteTimesMid - 1] + jsBruteTimes[jsBruteTimesMid]) / 2;
+    } else {
+        jsBruteStats.medianTimeMs = jsBruteTimes[jsBruteTimesMid];
+    }
 }
