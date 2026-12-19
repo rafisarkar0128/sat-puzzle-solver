@@ -69,7 +69,7 @@ bool unit_propagate(const Formula* formula, Assignment* assignment) {
             for (size_t j = 0; j < clause_size; j++) {
                 int16_t literal = clause[j];
                 // Map DIMACS variable (1-indexed) to array index (0-indexed)
-                uint16_t var_index = (uint16_t)abs(literal) - 1;  // 1-indexed to match struct comment
+                uint16_t var_index = (uint16_t)abs(literal) - 1;  // 0-indexed to match struct comment
                 int8_t var_value = assignment->values[var_index];
 
                 if (var_value != 0) {

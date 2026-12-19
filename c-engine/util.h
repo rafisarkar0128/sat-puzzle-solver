@@ -53,12 +53,12 @@ const char* col(const char* code);
 
 /**
  * @brief Emits one CSV line describing a completed solver run, for --auto
- * mode. Format: filepath,solver,variables,clauses,status,time_ms
+ * mode. Format: file,solver,status,time_ms,assignment_json
  * status is one of SAT, UNSAT, or SKIPPED (brute force on >25 variables).
  * @param filepath Path to the .cnf file that was solved.
  * @param solver Short lowercase solver name ("brute" or "dpll").
- * @param num_variables Variable count from the DIMACS header.
- * @param num_clauses Clause count from the DIMACS header.
+ * @param formula The formula that was solved.
+ * @param solution The assignment that satisfies the formula, or NULL if UNSAT.
  * @param status "SAT", "UNSAT", or "SKIPPED".
  * @param elapsed_ms Wall-clock solve time in milliseconds (0 if skipped).
  */

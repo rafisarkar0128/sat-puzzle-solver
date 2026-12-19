@@ -42,17 +42,14 @@ export function printUsage() {
 
     console.log(chalk.cyan.bold('\nLimitations:'));
     console.log(
-        chalk.white('  - Only one engine can be benchmarked per run (--engine js|c). Running both engines in a single'),
-    );
-    console.log(chalk.white('    invocation is not supported; run the command twice and compare the outputs.'));
-    console.log(
         chalk.white('  - Brute force is skipped for files with more than 25 variables on both engines, because'),
     );
     console.log(
         chalk.white('    2^25 combinations is already impractical. Use --mode dpll for large SATLIB instances.'),
     );
-    console.log(chalk.white('  - --both runs JS and C sequentially on the same file list. Timing is not isolated'));
-    console.log(chalk.white('    across engines, but file selection is identical for a fair comparison.'));
+    console.log(chalk.white('  - --both runs JS and C sequentially on the same file list. Per-file solve times are'));
+    console.log(chalk.white('    isolated per engine and mode, while Benchmark Time reflects the full wall-clock run'));
+    console.log(chalk.white('    (including JS parsing, C subprocess spawning, and harness overhead).'));
 
     console.log(chalk.cyan.bold('\nExamples:'));
     console.log(chalk.white('  pnpm benchmark --file ./tests/satlib_50vars_sat.cnf --engine js --mode dpll'));
@@ -73,22 +70,18 @@ export function printUsage() {
  */
 export function applyDefaults(args) {
     if (!args.file && !args.dir) args.dir = './tests';
-
     if (!args.engine && !args.both) args.engine = 'js';
-
     if (!args.mode) args.mode = 'dpll';
 
     if (args.limit === undefined) args.limit = 10;
-
     if (args.random === undefined) args.random = false;
-
     if (args.json === undefined) args.json = false;
-
     if (args.detailed === undefined) args.detailed = false;
-
     if (args.verbose === undefined) args.verbose = false;
 
-    if (path.extname(args.output).toLowerCase() !== '.json') args.output = `${args.output}.json`;
+    if (args.output) {
+        if (path.extname(args.output).toLowerCase() !== '.json') args.output = `${args.output}.json`;
+    }
 
     return args;
 }
@@ -114,6 +107,28 @@ export function getNumVariables(filePath) {
     const content = fs.readFileSync(filePath, 'utf8');
     const match = content.match(/^p\s+cnf\s+(\d+)\s+\d+/m);
     return match ? parseInt(match[1], 10) : null;
+}
+
+/**
+ * Determines how many decimal places are needed to show the smallest
+ * non-null, non-zero value in a set with at least 3 significant figures,
+ * so a microsecond-scale C timing doesn't get rounded down to 0.000 next
+ * to millisecond-scale JS timings in the same table.
+ * @param {Array<number|null|undefined>} values
+ * @param {number} [minDigits=3]
+ * @param {number} [maxDigits=6]
+ * @returns {number}
+ */
+function determinePrecision(values, minDigits = 3, maxDigits = 6) {
+    const real = values.filter((v) => v !== null && v !== undefined && !Number.isNaN(v) && v > 0);
+    if (real.length === 0) return minDigits;
+
+    const smallest = Math.min(...real);
+    // How many digits after the decimal point until we see a non-zero digit?
+    const leadingZeros = smallest >= 1 ? 0 : Math.ceil(-Math.log10(smallest));
+    const needed = leadingZeros + 2; // +2 significant figures past the leading zeros
+
+    return Math.min(maxDigits, Math.max(minDigits, needed));
 }
 
 /**
@@ -166,6 +181,21 @@ export function printHumanSummary(fullStats, args) {
         return;
     }
 
+    const allTimes = buckets.flatMap(({ s }) => [
+        s.minTimeMs,
+        s.medianTimeMs,
+        s.meanTimeMs,
+        s.maxTimeMs,
+        s.totalTimeMs,
+    ]);
+    const precision = determinePrecision(allTimes);
+    let benchmarkTime = '';
+    if (fullStats.summary.totalTimeMs > 1000) {
+        benchmarkTime = `Benchmark Time (s):  ${(fullStats.summary.totalTimeMs / 1000).toFixed(precision)}`;
+    } else {
+        benchmarkTime = `Benchmark Time (ms):  ${fullStats.summary.totalTimeMs.toFixed(precision)}`;
+    }
+
     console.log(chalk.cyan.bold('\nSAT Puzzle Solver Benchmark Summary'));
     console.log(chalk.gray('-----------------------------------'));
 
@@ -180,12 +210,12 @@ export function printHumanSummary(fullStats, args) {
         console.log(chalk.white(`Errors:   ${s.errors ?? 0}`));
         console.log(chalk.white(`Skipped:  ${s.skipped ?? 0}`));
         console.log(chalk.white(`Time (ms):`));
-        console.log(chalk.white(`  min:    ${formatNumber(s.minTimeMs)}`));
-        console.log(chalk.white(`  median: ${formatNumber(s.medianTimeMs)}`));
-        console.log(chalk.white(`  mean:   ${formatNumber(s.meanTimeMs)}`));
-        console.log(chalk.white(`  max:    ${formatNumber(s.maxTimeMs)}`));
-        console.log(chalk.white(`  total:  ${formatNumber(s.totalTimeMs)}`));
-        console.log(chalk.white(`\nBenchmark Time (ms):  ${fullStats.summary.totalTimeMs ?? 0}`));
+        console.log(chalk.white(`  min:    ${formatNumber(s.minTimeMs, precision)}`));
+        console.log(chalk.white(`  median: ${formatNumber(s.medianTimeMs, precision)}`));
+        console.log(chalk.white(`  mean:   ${formatNumber(s.meanTimeMs, precision)}`));
+        console.log(chalk.white(`  max:    ${formatNumber(s.maxTimeMs, precision)}`));
+        console.log(chalk.white(`  total:  ${formatNumber(s.totalTimeMs, precision)}`));
+        console.log(chalk.white(`${benchmarkTime}`));
         console.log();
         return;
     }
@@ -215,11 +245,11 @@ export function printHumanSummary(fullStats, args) {
             unsat: s.unsat ?? 0,
             errors: s.errors ?? 0,
             skip: s.skipped ?? 0,
-            min: formatNumber(s.minTimeMs),
-            median: formatNumber(s.medianTimeMs),
-            mean: formatNumber(s.meanTimeMs),
-            max: formatNumber(s.maxTimeMs),
-            total: formatNumber(s.totalTimeMs),
+            min: formatNumber(s.minTimeMs, precision),
+            median: formatNumber(s.medianTimeMs, precision),
+            mean: formatNumber(s.meanTimeMs, precision),
+            max: formatNumber(s.maxTimeMs, precision),
+            total: formatNumber(s.totalTimeMs, precision),
         };
 
         const row = [
@@ -231,45 +261,6 @@ export function printHumanSummary(fullStats, args) {
         console.log(row.join('  '));
     }
 
-    console.log(chalk.white(`\nBenchmark Time (ms):  ${(fullStats.summary.totalTimeMs ?? 0).toFixed(3)}`));
+    console.log(chalk.white(`${benchmarkTime}`));
     console.log();
-}
-
-/**
- * Calculates statistics for a set of benchmark results.
- * @param {import('./index.d.ts').FullStats} fullStats - The full benchmark results.
- * @returns {Object} - The calculated statistics.
- */
-export function calculateStats(fullStats) {
-    const jsDpllResults = fullStats.results.js.dpll;
-    const jsDpllStats = fullStats.summary.js.dpll;
-
-    jsDpllStats.meanTimeMs = (jsDpllStats.totalTimeMs ?? 0) / (jsDpllStats.totalFiles ?? 1);
-
-    const jsDpllTimes = jsDpllResults.map((e) => e.timeMs).sort((a, b) => a - b);
-    const jsDpllTimesMid = Math.floor(jsDpllTimes.length / 2);
-
-    if (jsDpllTimes.length === 0) {
-        jsDpllStats.medianTimeMs = 0;
-    } else if (jsDpllTimes.length % 2 === 0) {
-        jsDpllStats.medianTimeMs = (jsDpllTimes[jsDpllTimesMid - 1] + jsDpllTimes[jsDpllTimesMid]) / 2;
-    } else {
-        jsDpllStats.medianTimeMs = jsDpllTimes[jsDpllTimesMid];
-    }
-
-    const jsBruteResults = fullStats.results.js.brute;
-    const jsBruteStats = fullStats.summary.js.brute;
-
-    jsBruteStats.meanTimeMs = (jsBruteStats.totalTimeMs ?? 0) / (jsBruteStats.totalFiles ?? 1);
-
-    const jsBruteTimes = jsBruteResults.map((e) => e.timeMs).sort((a, b) => a - b);
-    const jsBruteTimesMid = Math.floor(jsBruteTimes.length / 2);
-
-    if (jsBruteTimes.length === 0) {
-        jsBruteStats.medianTimeMs = 0;
-    } else if (jsBruteTimes.length % 2 === 0) {
-        jsBruteStats.medianTimeMs = (jsBruteTimes[jsBruteTimesMid - 1] + jsBruteTimes[jsBruteTimesMid]) / 2;
-    } else {
-        jsBruteStats.medianTimeMs = jsBruteTimes[jsBruteTimesMid];
-    }
 }

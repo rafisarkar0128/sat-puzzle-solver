@@ -55,6 +55,14 @@ export interface Stat {
     errors: number;
 }
 
+interface COutput {
+    file: string;
+    mode: 'dpll' | 'brute';
+    status: 'SAT' | 'UNSAT' | 'SKIPPED' | 'ERROR';
+    timeMs: number;
+    result: Record<number, boolean> | null;
+}
+
 /**
  * Detailed results grouped by mode for a single engine.
  */

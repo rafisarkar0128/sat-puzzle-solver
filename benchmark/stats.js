@@ -26,16 +26,40 @@ export function createStatObject() {
  * @param {import('./index.d.ts').BenchmarkResult} [solution] - The solution.
  * @returns {void}
  */
-export function saveStat(engine, mode, fullStats, fileName, solution) {
-    fullStats.results[engine][mode].push({ file: fileName, ...solution });
+export function saveJsStat(mode, fullStats, fileName, solution) {
+    fullStats.results['js'][mode].push({ file: fileName, ...solution });
 
-    const stats = fullStats.summary[engine][mode];
+    const stats = fullStats.summary['js'][mode];
     stats.totalFiles += 1;
 
     if (solution.status === 'SAT') stats.sat += 1;
     if (solution.status === 'UNSAT') stats.unsat += 1;
     if (solution.status === 'ERROR') stats.errors += 1;
     if (solution.status === 'SKIPPED') stats.skipped += 1;
+}
+
+/**
+ * Saves the statistics to a file.
+ * @param {import('./index.d.ts').COutput} output - The C output.
+ * @param {import('./index.d.ts').FullStats} fullStats - The full benchmark results.
+ * @param {string} fileName - The name of the file being benchmarked.
+ * @param {import('./index.d.ts').BenchmarkResult} [solution] - The solution.
+ * @returns {void}
+ */
+export function saveCStat(output, fullStats) {
+    const { mode, file, status, timeMs, result, reason } = output;
+    const entry = { file, status, timeMs, result };
+    if (reason) entry.reason = reason;
+
+    fullStats.results['c'][mode].push(entry);
+
+    const stats = fullStats.summary['c'][mode];
+    stats.totalFiles += 1;
+
+    if (status === 'SAT') stats.sat += 1;
+    if (status === 'UNSAT') stats.unsat += 1;
+    if (status === 'ERROR') stats.errors += 1;
+    if (status === 'SKIPPED') stats.skipped += 1;
 }
 
 /**

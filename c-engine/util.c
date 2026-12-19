@@ -32,26 +32,26 @@ const char* col(const char* code) { return g_colors_enabled ? code : ""; }
 
 void emit_auto_result(const char* filepath, const char* solver, const Formula* formula, const Assignment* solution,
                       const char* status, double elapsed_ms) {
-    // No color, no banner, no assignment dump - one line, comma-separated,
-    // meant for a script to split on ',' rather than a person to read.
+    // No color, no banner, no assignment dump - one line, semi-colon-separated,
+    // meant for a script to split on ';' rather than a person to read.
     if (strcmp("SKIPPED", status) == 0) {
-        printf("%s,%s,%s,%f;\n", filepath, solver, status, elapsed_ms);
+        printf("%s;%s;%s;%f;\n", filepath, solver, status, elapsed_ms);
     } else {
-        printf("%s,%s,%s,%f,{", filepath, solver, status, elapsed_ms);
+        printf("%s;%s;%s;%f;{", filepath, solver, status, elapsed_ms);
         for (uint16_t i = 0; i < formula->num_variables; ++i) {
             switch (solution->values[i]) {
                 case 1:
-                    printf("%d: true", i + 1);
+                    printf("\"%d\": true", i + 1);
                     break;
                 case -1:
-                    printf("%d: false", i + 1);
+                    printf("\"%d\": false", i + 1);
                     break;
                 default:
-                    printf("%d: unassigned", i + 1);
+                    printf("\"%d\": null", i + 1);
                     break;
             }
-            if (i < formula->num_variables - 1) printf(",");
+            if (i < formula->num_variables - 1) printf(", ");
         }
-        printf("};\n");
+        printf("}\n");
     }
 }

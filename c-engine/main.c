@@ -31,8 +31,8 @@ void print_usage(const char* prog_name) {
     printf("%s  --dpll     Run only the DPLL solver\n%s", col(WHITE), col(RESET));
     printf("%s  --timer    Enable live progress timer (useful for Brute Force)\n%s", col(WHITE), col(RESET));
     printf("%s  --full     Show complete variable assignment (no truncation)\n%s", col(WHITE), col(RESET));
-    printf("%s  --auto     Emit one CSV line per solver run (file,solver,vars,clauses,status,time_ms)\n%s", col(WHITE),
-           col(RESET));
+    printf("%s  --auto     Emit one CSV line per solver run (file,solver,status,time_ms,assignment_json)\n%s",
+           col(WHITE), col(RESET));
     printf("%s\nExample:\n%s", col(CYAN), col(RESET));
     printf("%s  %s --dpll --full ../tests/satlib_50vars_sat.cnf\n\n%s", col(WHITE), prog_name, col(RESET));
 }

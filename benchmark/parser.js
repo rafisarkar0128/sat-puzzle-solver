@@ -4,6 +4,22 @@ import chalk from 'chalk';
 import { parseDimacs } from '../src/parser.js';
 
 /**
+ * Requires a value for a given flag.
+ * @param {*} argv - The command-line arguments.
+ * @param {*} index - The index of the flag in the arguments array.
+ * @param {*} flag - The flag for which a value is required.
+ * @returns {string} - The value for the flag.
+ */
+function requireValue(argv, index, flag) {
+    const val = argv[index + 1];
+    if (!val || val.startsWith('--')) {
+        console.error(chalk.red(`Error: ${flag} requires a value.`));
+        process.exit(1);
+    }
+    return val;
+}
+
+/**
  * Parses the command-line arguments.
  * @param {string[]} argv - The command-line arguments.
  * @returns {import("./index").ParsedArguments} The parsed arguments.
@@ -20,25 +36,25 @@ export function parseArguments(argv) {
 
         switch (arg) {
             case '--file':
-                args.file = argv[++i];
+                args.file = requireValue(argv, i++, arg);
                 break;
             case '--dir':
-                args.dir = argv[++i];
+                args.dir = requireValue(argv, i++, arg);
                 break;
             case '--engine':
-                args.engine = argv[++i];
+                args.engine = requireValue(argv, i++, arg);
                 break;
             case '--both':
                 args.both = true;
                 break;
             case '--mode':
-                args.mode = argv[++i];
+                args.mode = requireValue(argv, i++, arg);
                 break;
             case '--limit':
-                args.limit = parseInt(argv[++i], 10);
+                args.limit = parseInt(requireValue(argv, i++, arg), 10);
                 break;
             case '--max-vars':
-                args.maxVars = parseInt(argv[++i], 10);
+                args.maxVars = parseInt(requireValue(argv, i++, arg), 10);
                 break;
             case '--random':
                 args.random = true;
@@ -50,12 +66,7 @@ export function parseArguments(argv) {
                 args.detailed = true;
                 break;
             case '--output':
-                let outputArg = argv[++i];
-                if (!outputArg) {
-                    console.error(chalk.red('Error: --output requires a file path argument.'));
-                    process.exit(1);
-                }
-                args.output = outputArg;
+                args.output = requireValue(argv, i++, arg);
                 break;
             case '--verbose':
                 args.verbose = true;

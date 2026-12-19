@@ -1,5 +1,7 @@
 import path from 'path';
+import chalk from 'chalk';
 import { spawn } from 'child_process';
+import { platform } from 'os';
 
 import { bruteForceSolve } from '../src/evaluator.js';
 import { dpll } from '../src/dpll.js';
@@ -35,31 +37,59 @@ export function runJs(mode, parsedData) {
 
 /**
  * Runs the C solver by spawning the compiled binary.
+ * @param {string} mode - The mode to run the solver in ('brute' or 'dpll').
+ * @param {string} filePath - The path to the CNF file.
+ * @param {import("./index.d.ts").ParsedArguments} args - The arguments.
+ * @returns {Promise<import("./index.d.ts").COutput>} A promise that resolves with the output from the C solver.
  */
-export function runC(mode, filePath) {
-    return new Promise((resolve, reject) => {
-        const binary = path.resolve('c-engine', 'sat-solver');
+export function runC(mode, filePath, args) {
+    return new Promise((resolve) => {
+        const binaryName = platform() === 'win32' ? 'sat-solver.exe' : 'sat-solver';
+        const binary = path.resolve('c-engine', binaryName);
         const flag = mode === 'brute' ? '--brute' : '--dpll';
 
-        const start = performance.now();
-        const child = spawn(binary, [flag, filePath]);
+        const child = spawn(binary, [flag, '--auto', filePath]);
         let stdout = '';
         let stderr = '';
 
         child.stdout.on('data', (d) => (stdout += d));
         child.stderr.on('data', (d) => (stderr += d));
 
+        const output = {
+            file: path.basename(filePath),
+            mode,
+            status: '',
+            timeMs: 0.0,
+            result: null,
+        };
+
         child.on('close', (code) => {
-            const timeMs = performance.now() - start;
             if (code !== 0) {
-                return reject(new Error(`C solver exited with code ${code}: ${stderr}`));
+                const msg = `C solver exited with code ${code}: ${stderr.trim()}`;
+                if (args.verbose) console.log(chalk.red(msg));
+                output.status = 'ERROR';
+                output.reason = msg;
+                return resolve(output);
             }
 
-            const clean = stdout.replace(/\x1b\[[0-9;]*m/g, '');
-            const status = clean.includes('UNSATISFIABLE') ? 'UNSAT' : 'SAT';
-            resolve({ result: null, timeMs, status }); // result: null — the binary's stdout isn't parsed into an assignment yet
+            const parts = stdout.trim().split(';');
+            output.status = parts[2];
+            output.timeMs = parseFloat(parts[3]);
+            output.result = parts[4] ? JSON.parse(parts[4]) : null;
+
+            if (output.status === 'SKIPPED') {
+                output.reason = 'brute force skipped (>25 variables)';
+            }
+
+            resolve(output);
         });
 
-        child.on('error', reject);
+        child.on('error', (err) => {
+            const msg = `Failed to spawn C solver: ${err.message}`;
+            if (args.verbose) console.log(chalk.red(msg));
+            output.status = 'ERROR';
+            output.reason = msg;
+            resolve(output);
+        });
     });
 }

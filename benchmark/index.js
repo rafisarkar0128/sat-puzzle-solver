@@ -1,18 +1,17 @@
+import fs from 'fs';
 import path from 'path';
 import chalk from 'chalk';
 
-import fs from 'fs';
-
 import { printUsage, applyDefaults, resolveCnfFiles, getNumVariables, printHumanSummary } from './util.js';
 import { parseArguments, parseFile } from './parser.js';
-import { createStatObject, calculateStats, saveStat } from './stats.js';
-import { validateArguments } from './validate.js';
+import { createStatObject, calculateStats, saveJsStat, saveCStat } from './stats.js';
+import { validateArguments, ensureCSolver } from './validate.js';
 import { runC, runJs } from './runners.js';
 
 /**
  * Main entry point for the CLI application.
  */
-function main() {
+async function main() {
     const rawArgs = process.argv.slice(2);
 
     if (rawArgs.includes('--help') || rawArgs.includes('-h')) {
@@ -32,6 +31,8 @@ function main() {
 
     applyDefaults(args);
     validateArguments(args);
+    if (args.engine === 'c' || args.both) await ensureCSolver();
+
     if (args.verbose) {
         console.log(chalk.white('Arguments has been parsed and validated successfully. with defaults applied.'));
     }
@@ -49,14 +50,13 @@ function main() {
     }
 
     if (args.random) {
-        // Shuffle the array in place
         for (let i = cnfFiles.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [cnfFiles[i], cnfFiles[j]] = [cnfFiles[j], cnfFiles[i]];
         }
+        if (args.verbose) console.log(chalk.white('Applied randomization to CNF files.'));
     }
 
-    // filter by max-vars if the user asked for it
     if (args.maxVars) {
         cnfFiles = cnfFiles.filter((file) => {
             const vars = getNumVariables(file);
@@ -65,9 +65,11 @@ function main() {
         if (args.verbose) {
             console.log(chalk.white(`Filtered CNF files to those with <= ${args.maxVars} variables.`));
         }
+        if (cnfFiles.length === 0) {
+            console.error(chalk.red(`Error: No CNF files found with <= ${args.maxVars} variables.`));
+            process.exit(1);
+        }
     }
-
-    if (args.verbose) console.log(chalk.white('Applied randomization to CNF files.'));
 
     if (args.limit && cnfFiles.length > args.limit) {
         cnfFiles.length = args.limit; // Truncate the array to the limit
@@ -111,28 +113,59 @@ function main() {
 
         if (engines.includes('js')) {
             if (modes.includes('dpll')) {
-                if (hasErrorOccurred) {
-                    solution = { result: null, timeMs: 0, status: 'ERROR', reason: parsedData.message };
-                    saveStat('js', 'dpll', fullStats, fileName, solution);
-                } else {
-                    solution = runJs('dpll', parsedData);
-                    saveStat('js', 'dpll', fullStats, fileName, solution);
-                }
+                if (!hasErrorOccurred) solution = runJs('dpll', parsedData);
+                else solution = { result: null, timeMs: 0, status: 'ERROR', reason: parsedData.message };
 
+                saveJsStat('dpll', fullStats, fileName, solution);
                 if (args.verbose && !hasErrorOccurred) {
                     console.log(chalk.green(`Result for dpll on ${fileName}:`), solution.result);
                     console.log(chalk.white(`Time taken: ${solution.timeMs.toFixed(3)} ms`));
                 }
             }
             if (modes.includes('brute')) {
-                if (hasErrorOccurred) {
-                    solution = { result: null, timeMs: 0, status: 'ERROR', reason: parsedData.message };
-                    saveStat('js', 'brute', fullStats, fileName, solution);
-                } else {
-                    solution = runJs('brute', parsedData);
-                    saveStat('js', 'brute', fullStats, fileName, solution);
-                }
+                if (!hasErrorOccurred) solution = runJs('brute', parsedData);
+                else solution = { result: null, timeMs: 0, status: 'ERROR', reason: parsedData.message };
 
+                saveJsStat('brute', fullStats, fileName, solution);
+                if (args.verbose && !hasErrorOccurred) {
+                    console.log(chalk.green(`Result for brute on ${fileName}:`), solution.result);
+                    console.log(chalk.white(`Time taken: ${solution.timeMs.toFixed(3)} ms`));
+                }
+            }
+        }
+
+        if (engines.includes('c')) {
+            if (modes.includes('dpll')) {
+                if (!hasErrorOccurred) solution = await runC('dpll', file, args);
+                else
+                    solution = {
+                        file: fileName,
+                        mode: 'dpll',
+                        result: null,
+                        timeMs: 0,
+                        status: 'ERROR',
+                        reason: parsedData.message,
+                    };
+
+                saveCStat(solution, fullStats);
+                if (args.verbose && !hasErrorOccurred) {
+                    console.log(chalk.green(`Result for dpll on ${fileName}:`), solution.result);
+                    console.log(chalk.white(`Time taken: ${solution.timeMs.toFixed(3)} ms`));
+                }
+            }
+            if (modes.includes('brute')) {
+                if (!hasErrorOccurred) solution = await runC('brute', file, args);
+                else
+                    solution = {
+                        file: fileName,
+                        mode: 'brute',
+                        result: null,
+                        timeMs: 0,
+                        status: 'ERROR',
+                        reason: parsedData.message,
+                    };
+
+                saveCStat(solution, fullStats);
                 if (args.verbose && !hasErrorOccurred) {
                     console.log(chalk.green(`Result for brute on ${fileName}:`), solution.result);
                     console.log(chalk.white(`Time taken: ${solution.timeMs.toFixed(3)} ms`));
@@ -145,7 +178,14 @@ function main() {
     fullStats.summary.totalTimeMs = mainTimerEnd - mainTimerStart;
 
     calculateStats(fullStats);
-    printHumanSummary(fullStats, args);
+    calculateStats(fullStats);
+
+    if (args.json) {
+        const payload = args.detailed ? fullStats : { summary: fullStats.summary };
+        console.log(JSON.stringify(payload, null, 2));
+    } else {
+        printHumanSummary(fullStats, args);
+    }
 
     if (args.output) {
         const outputPath = path.resolve(args.output);

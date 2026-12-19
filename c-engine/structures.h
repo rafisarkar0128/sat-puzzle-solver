@@ -26,7 +26,7 @@ typedef struct {
 /**
  * @brief Represents a truth assignment for the variables.
  *
- * The values array is 1-indexed to match variable names in DIMACS files.
+ * The values array is 0-indexed to match variable names in DIMACS files.
  * 0 means unassigned, 1 means true, -1 means false.
  */
 typedef struct {

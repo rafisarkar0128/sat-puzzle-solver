@@ -1,6 +1,10 @@
 import fs from 'fs';
 import path from 'path';
 import chalk from 'chalk';
+import { platform } from 'os';
+import { spawn } from 'child_process';
+
+import { printUsage } from './util.js';
 
 /**
  * Checks if a string is a glob pattern.
@@ -132,4 +136,37 @@ export function validateArguments(args) {
         console.warn(chalk.yellow('Warning: --mode brute without --max-vars may attempt very large instances.'));
         console.warn(chalk.yellow('Hint: Add --max-vars 25 to skip files with more than 25 variables.'));
     }
+}
+
+/**
+ * A function to check if the c solver is already build,
+ * If not an attemp to build it.
+ * returns {Promise<void>}
+ */
+export async function ensureCSolver() {
+    const isWindows = platform() === 'win32';
+    const binaryName = isWindows ? 'sat-solver.exe' : 'sat-solver';
+    const command = isWindows ? 'make' : 'make';
+    const binaryPath = path.resolve('c-engine', binaryName);
+
+    return new Promise((resolve, reject) => {
+        if (fs.existsSync(binaryPath)) return resolve();
+
+        console.log(chalk.yellow('C solver not found. Attempting to build...'));
+
+        const buildProcess = spawn(command, [], { cwd: path.join(process.cwd(), 'c-engine') });
+
+        buildProcess.stdout.on('data', (data) => process.stdout.write(data));
+        buildProcess.stderr.on('data', (data) => process.stderr.write(data));
+
+        buildProcess.on('error', reject);
+        buildProcess.on('close', (code) => {
+            if (code !== 0) {
+                console.error(chalk.red(`Failed to build C solver (exit code: ${code})`));
+                return reject(new Error(`make exited with code ${code}`));
+            }
+            console.log(chalk.green('Successfully built C solver.'));
+            resolve();
+        });
+    });
 }
