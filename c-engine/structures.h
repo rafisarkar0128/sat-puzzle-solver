@@ -42,6 +42,7 @@ typedef struct {
     bool run_dpll;   /** Flag: Run the DPLL solver. */
     bool show_timer; /** Flag: Show live execution timer. */
     bool show_full;  /** Flag: Print full assignment without truncation. */
+    bool auto_mode;  /** Flag: Emit one CSV line per solver instead of colored human output. */
     char* filepath;  /** Path to the input .cnf file. */
 } Options;
 

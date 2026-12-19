@@ -17,21 +17,24 @@
 #include "dpll.h"
 #include "parser.h"
 #include "structures.h"
+#include "util.h"
 
 /**
  * @brief Prints the CLI usage instructions.
  * @param prog_name The name of the executable (argv[0]).
  */
 void print_usage(const char* prog_name) {
-    printf(CYAN "\nUsage:\n" RESET);
-    printf(WHITE "  %s [options] <path-to-file.cnf>\n" RESET, prog_name);
-    printf(CYAN "\nOptions:\n" RESET);
-    printf(WHITE "  --brute    Run only the Brute Force solver\n" RESET);
-    printf(WHITE "  --dpll     Run only the DPLL solver\n" RESET);
-    printf(WHITE "  --timer    Enable live progress timer (useful for Brute Force)\n" RESET);
-    printf(WHITE "  --full     Show complete variable assignment (no truncation)\n" RESET);
-    printf(CYAN "\nExample:\n" RESET);
-    printf(WHITE "  %s --dpll --full ../tests/satlib_50vars_sat.cnf\n\n" RESET, prog_name);
+    printf("%s\nUsage:\n%s", col(CYAN), col(RESET));
+    printf("%s  %s [options] <path-to-file.cnf>\n%s", col(WHITE), prog_name, col(RESET));
+    printf("%s\nOptions:\n%s", col(CYAN), col(RESET));
+    printf("%s  --brute    Run only the Brute Force solver\n%s", col(WHITE), col(RESET));
+    printf("%s  --dpll     Run only the DPLL solver\n%s", col(WHITE), col(RESET));
+    printf("%s  --timer    Enable live progress timer (useful for Brute Force)\n%s", col(WHITE), col(RESET));
+    printf("%s  --full     Show complete variable assignment (no truncation)\n%s", col(WHITE), col(RESET));
+    printf("%s  --auto     Emit one CSV line per solver run (file,solver,vars,clauses,status,time_ms)\n%s", col(WHITE),
+           col(RESET));
+    printf("%s\nExample:\n%s", col(CYAN), col(RESET));
+    printf("%s  %s --dpll --full ../tests/satlib_50vars_sat.cnf\n\n%s", col(WHITE), prog_name, col(RESET));
 }
 
 /**
@@ -41,25 +44,27 @@ void print_usage(const char* prog_name) {
  * @return A populated Options struct.
  */
 Options parse_args(int argc, char** argv) {
-    Options opts = {false, false, false, false, NULL};
+    Options opts = {false, false, false, false, false, NULL};
 
     if (argc < 2) {
-        printf(RED "Error: No arguments provided.\n" RESET);
+        printf("%sError: No arguments provided.\n%s", col(RED), col(RESET));
         print_usage(argv[0]);
         exit(1);
     }
 
     for (uint8_t i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--brute") == 0)
-            opts.run_brute = 1;
+            opts.run_brute = true;
         else if (strcmp(argv[i], "--dpll") == 0)
-            opts.run_dpll = 1;
+            opts.run_dpll = true;
         else if (strcmp(argv[i], "--timer") == 0)
-            opts.show_timer = 1;
+            opts.show_timer = true;
         else if (strcmp(argv[i], "--full") == 0)
-            opts.show_full = 1;
+            opts.show_full = true;
+        else if (strcmp(argv[i], "--auto") == 0)
+            opts.auto_mode = true;
         else if (strncmp(argv[i], "--", 2) == 0) {
-            printf(RED "Error: Unknown flag %s\n" RESET, argv[i]);
+            printf("%sError: Unknown flag %s\n%s", col(RED), argv[i], col(RESET));
             print_usage(argv[0]);
             exit(1);
         } else {
@@ -75,7 +80,7 @@ Options parse_args(int argc, char** argv) {
     }
 
     if (opts.filepath == NULL) {
-        printf(RED "Error: No file path provided.\n" RESET);
+        printf("%sError: No file path provided.\n%s", col(RED), col(RESET));
         print_usage(argv[0]);
         exit(1);
     }
@@ -87,54 +92,64 @@ Options parse_args(int argc, char** argv) {
  * @brief Prints the variable assignment with optional truncation.
  */
 void print_assignment(const Assignment* solution, uint16_t num_variables, bool full_result) {
-    printf(GREEN "SATISFIABLE\n" RESET);
+    printf("%sSATISFIABLE\n%s", col(GREEN), col(RESET));
     printf("{ ");
 
     // Logic: Show all if --full. Otherwise, truncate if > 20 variables.
     size_t limit = full_result ? num_variables : (num_variables > 20 ? 5 : num_variables);
 
     for (size_t i = 0; i < limit; i++) {
-        printf(GREEN "'%zu'" WHITE ":" BLUE " %s" WHITE, i + 1, solution->values[i] == 1 ? "True" : "False");
+        printf("%s'%zu'%s:%s %s%s", col(GREEN), i + 1, col(WHITE), col(BLUE),
+               solution->values[i] == 1 ? "True" : "False", col(WHITE));
         if (i < limit - 1) printf(", ");
     }
 
     if (!full_result && num_variables > 20) {
-        printf(WHITE " ... (truncated)");
+        printf("%s ... (truncated)%s", col(WHITE), col(RESET));
     }
 
     printf(" }\n");
 }
 
 /**
- * @brief Helper to run a solver with a live timer if requested.
+ * @brief Runs one solver, then reports the result either as a colored
+ * human banner or, in --auto mode, as a single CSV line.
+ *
+ * NOTE: the live "spinner" timer seen in the JavaScript CLI requires
+ * concurrency (a separate thread) to update the terminal while the CPU is
+ * busy computing. Implementing threads (pthreads) is out of scope for this
+ * Discrete Mathematics project - instead, --timer just prints a start
+ * message and the final elapsed time. --timer is ignored entirely in
+ * --auto mode, since nothing should print before the one result line.
  */
-void run_solver_with_timer(const char* name, bool (*solver_func)(const Formula*, Assignment*), const Formula* formula,
-                           Assignment* solution, bool show_timer, bool show_full) {
-    // LIMITATION: The live "spinner" timer seen in the JavaScript CLI
-    // requires concurrency (a separate thread) to update the terminal
-    // while the CPU is busy computing. Implementing threads (pthreads)
-    // is out of scope for this Discrete Mathematics project.
-    // Instead, we print the start message and report the final elapsed time.
-    if (show_timer) {
-        printf(GREY "Running %s...\n" RESET, name);
+void run_solver_with_timer(const char* label, const char* csv_token, bool (*solver_func)(const Formula*, Assignment*),
+                           const Formula* formula, Assignment* solution, const Options* opts) {
+    if (opts->show_timer && !opts->auto_mode) {
+        printf("%sRunning %s...\n%s", col(GREY), label, col(RESET));
     }
 
-    // calloc used instead of malloc to ensure all values are initialized to 0 (unassigned)
     solution->values = (int8_t*)calloc(formula->num_variables, sizeof(int8_t));
     solution->size = formula->num_variables;
     if (solution->values == NULL) exit(1);  // Handle memory allocation failure
 
-    clock_t start_time = clock();
+    struct timespec start_time, end_time;
+    clock_gettime(CLOCK_MONOTONIC, &start_time);
     bool is_sat = solver_func(formula, solution);
-    clock_t end_time = clock();
-    double elapsed_ms = ((double)(end_time - start_time)) / CLOCKS_PER_SEC * 1000.0;
+    clock_gettime(CLOCK_MONOTONIC, &end_time);
+
+    double elapsed_ms = (end_time.tv_sec - start_time.tv_sec) * 1000.0 + (end_time.tv_nsec - start_time.tv_nsec) / 1e6;
+
+    if (opts->auto_mode) {
+        emit_auto_result(opts->filepath, csv_token, formula, solution, is_sat ? "SAT" : "UNSAT", elapsed_ms);
+        return;
+    }
 
     if (is_sat) {
-        print_assignment(solution, formula->num_variables, show_full);
+        print_assignment(solution, formula->num_variables, opts->show_full);
     } else {
-        printf(RED "UNSATISFIABLE\n" RESET);
+        printf("%sUNSATISFIABLE\n%s", col(RED), col(RESET));
     }
-    printf(GREY "Time: %.3f ms\n" RESET, elapsed_ms);
+    printf("%sTime: %.3f ms\n%s", col(GREY), elapsed_ms, col(RESET));
 }
 
 /**
@@ -145,48 +160,54 @@ void run_solver_with_timer(const char* name, bool (*solver_func)(const Formula*,
  */
 int main(int argc, char** argv) {
     Options opts = parse_args(argc, argv);
+    init_output_mode(opts.auto_mode);  // Must happen before any colored output.
 
-    printf(GREEN "\n--- Analyzing: %s ---\n" RESET, opts.filepath);
+    if (!opts.auto_mode) {
+        printf("%s\n--- Analyzing: %s ---\n%s", col(GREEN), opts.filepath, col(RESET));
+    }
 
     Formula formula;
     init_formula(&formula);
 
     // Parse the file
     if (!parse_dimacs(opts.filepath, &formula)) {
-        printf(RED "Failed to parse file\n" RESET);
+        printf("%sFailed to parse file\n%s", col(RED), col(RESET));
         free_formula(&formula);
         return 1;
     }
 
-    printf(GREY "%hu variables, %hu clauses\n" RESET, formula.num_variables, formula.num_clauses);
+    if (!opts.auto_mode) {
+        printf("%s%hu variables, %hu clauses\n%s", col(GREY), formula.num_variables, formula.num_clauses, col(RESET));
+    }
 
     if (opts.run_brute) {
         if (formula.num_variables > 25) {
-            printf(YELLOW "\nSkipping Brute Force (Variables: %hu > 25). This would take years!\n" RESET,
-                   formula.num_variables);
+            if (opts.auto_mode) {
+                emit_auto_result(opts.filepath, "brute", &formula, NULL, "SKIPPED", 0.0);
+            } else {
+                printf("%s\nSkipping Brute Force (Variables: %hu > 25). This would take years!\n%s", col(YELLOW),
+                       formula.num_variables, col(RESET));
+            }
         } else {
-            printf(YELLOW "\nRunning Brute Force Solver...\n" RESET);
+            if (!opts.auto_mode) printf("%s\nRunning Brute Force Solver...\n%s", col(YELLOW), col(RESET));
 
             Assignment solution;
             solution.values = NULL;
             solution.size = 0;
 
-            run_solver_with_timer("Brute Force", brute_force_solve, &formula, &solution, opts.show_timer,
-                                  opts.show_full);
-
+            run_solver_with_timer("Brute Force", "brute", brute_force_solve, &formula, &solution, &opts);
             free(solution.values);
         }
     }
 
     if (opts.run_dpll) {
-        printf(MAGENTA "\nRunning DPLL Algorithm...\n" RESET);
+        if (!opts.auto_mode) printf("%s\nRunning DPLL Algorithm...\n%s", col(MAGENTA), col(RESET));
 
         Assignment solution;
         solution.values = NULL;
         solution.size = 0;
 
-        run_solver_with_timer("DPLL", dpll_solve, &formula, &solution, opts.show_timer, opts.show_full);
-
+        run_solver_with_timer("DPLL", "dpll", dpll_solve, &formula, &solution, &opts);
         free(solution.values);
     }
 
