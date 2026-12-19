@@ -176,6 +176,8 @@ pnpm benchmark --random --limit 25 --json --detailed
 
 ## 📖 Project Documentation
 
+> **Live Site:** [rafisarkar0128.github.io/sat-puzzle-solver](https://rafisarkar0128.github.io/sat-puzzle-solver/)
+
 - [Documentation Home](./docs/index.md) · [Architecture Overview](./docs/architecture.md) · [Project Structure](./docs/project-structure.md)
 - **Theory:** [Propositional Logic & CNF](./docs/theory/propositional-logic-and-cnf.md) · [Truth Tables & Brute Force](./docs/theory/truth-tables-and-brute-force.md) · [The DPLL Algorithm](./docs/theory/dpll-algorithm.md)
 - **Implementation:** [DIMACS Format](./docs/implementation/dimacs-format.md) · [JS DPLL Walkthrough](./docs/implementation/js-dpll-walkthrough.md) · [C Engine Architecture](./docs/implementation/c-engine-architecture.md) · [C Memory Safety](./docs/implementation/c-memory-safety.md)

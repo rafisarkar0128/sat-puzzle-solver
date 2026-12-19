@@ -70,3 +70,9 @@ Thumbs.db
 tests/uf20.91/
 tests/uf50.218/
 tests/uuf50.218/
+
+# =========================
+# Documentation
+# =========================
+docs/.vitepress/cache
+docs/.vitepress/dist

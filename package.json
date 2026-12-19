@@ -7,7 +7,10 @@
     "scripts": {
         "start": "node src/main.js",
         "benchmark": "node benchmark/index.js",
-        "test": "node tests/smoke.test.js"
+        "test": "node tests/smoke.test.js",
+        "docs:dev": "vitepress dev docs",
+        "docs:build": "vitepress build docs",
+        "docs:preview": "vitepress preview docs"
     },
     "keywords": [
         "sat",
@@ -30,5 +33,11 @@
     "dependencies": {
         "chalk": "^6.0.1",
         "glob": "^15.0.5"
+    },
+    "devDependencies": {
+        "markdown-it-mathjax3": "^5.2.0",
+        "mermaid": "^13.0.0",
+        "vitepress": "^1.6.4",
+        "vitepress-plugin-mermaid": "^2.0.17"
     }
 }
