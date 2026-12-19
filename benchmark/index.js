@@ -83,7 +83,10 @@ async function main() {
 
     const engines = args.both ? ['js', 'c'] : [args.engine ?? 'js'];
     const modes = args.mode === 'both' ? ['dpll', 'brute'] : [args.mode ?? 'dpll'];
+    const cmd = process.argv.slice(2, process.argv.length).join(' ');
+
     const fullStats = {
+        command: 'pnpm benchmark ' + cmd,
         results: {
             js: { brute: [], dpll: [] },
             c: { brute: [], dpll: [] },
