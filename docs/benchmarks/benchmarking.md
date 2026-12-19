@@ -1,82 +1,65 @@
 # Benchmarking: JS vs C Performance
 
-This document outlines the methodology used to benchmark the JavaScript implementation against the C implementation, and presents the results.
+This document outlines the methodology used to benchmark the JavaScript implementation against the C implementation and presents the comparative results.
 
 ## 1. Experimental Environment
 
-All benchmarks were run on the same dedicated workstation. The exact hardware and software specifications are listed below for reproducibility.
+All benchmarks were run on the same dedicated workstation for reproducibility.
 
-### Hardware
+| Component              | Specification                                          |
+| :--------------------- | :----------------------------------------------------- |
+| **CPU**                | AMD Ryzen 7 7700 (16 threads) @ 5.44 GHz               |
+| **RAM**                | 16 GB DDR5                                             |
+| **Storage**            | 931.5 GB NVMe SSD                                      |
+| **OS / Kernel**        | Fedora Linux 45 (KDE Plasma) / `7.3.9-300.fc45.x86_64` |
+| **JavaScript Runtime** | Node.js v26.15.0                                       |
+| **C Compiler**         | GCC 16.2.1 (`-O3 -std=gnu11`)                          |
 
-- **CPU:** AMD Ryzen 7 7700 (16) @ 5.44 GHz
-- **RAM:** 16 GB DDR5
-- **Storage:** 931.5 GB NVMe SSD
-- **GPU:** AMD Radeon RX 9060 XT (16 GB) (Not used for this benchmark)
+## 2. Methodology & Pipeline
 
-### Software
+Both engines are benchmarked sequentially on the exact same resolved file list using the custom CLI harness (`pnpm benchmark --both --mode both --random --limit 100`).
 
-- **OS:** Fedora Linux 45 (KDE Plasma Desktop)
-- **Kernel:** 7.3.9-300.fc45.x86_64
-- **JavaScript Runtime:** Node.js v26.15.0
-- **C Compiler:** GCC 16.2.1 with `-O3` optimization
+```mermaid
+flowchart LR
+    A[Resolve .cnf files] --> B[Shuffle / Filter / Limit]
+    B --> C{Per-File Loop}
+    C --> D[JS Engine In-Process]
+    C --> E[C Engine Subprocess --auto]
+    D --> D1[performance.now around solver]
+    E --> E1[clock_gettime CLOCK_MONOTONIC]
+    D1 --> F[Aggregate Stats & Verify]
+    E1 --> F
+    F --> G[Human Table / JSON Output]
+```
 
-## 2. Methodology
+- **Isolated per-file timing:** In JS, `performance.now()` wraps only `dpll()` or `bruteForceSolve()` (excluding file I/O and `parseDimacs`). In C, `clock_gettime(CLOCK_MONOTONIC)` wraps only `dpll_solve()` or `brute_force_solve()` (excluding process spawn and DIMACS parsing).
+- **Brute-force guard:** Instances with $> 25$ variables are automatically marked `SKIPPED` on both engines and excluded from timing statistics.
+- **Total Benchmark Time:** Measures the full wall-clock run, including JS parsing, C subprocess spawning, and harness overhead.
 
-To ensure a fair comparison, both solvers were tested on the exact same hardware using identical DIMACS CNF files from the SATLIB benchmark suite ([University of British Columbia](https://www.cs.ubc.ca/~hoos/SATLIB/benchm.html)).
+## 3. Comparative Results (100-File Random SATLIB Sample)
 
-- **JavaScript (CLI):** Run using `node src/main.js --dpll <file>`.
-- **C (CLI):** Compiled using `gcc -O3 -std=c11` and run as `./sat-solver --dpll <file>`.
+Tested across 100 randomly sampled SATLIB instances (`uf20`, `uf50`, and `uuf50` — 71 `SAT`, 29 `UNSAT`). Both engines achieved **100% agreement** on status and variable assignments across every executed file (0 errors).
 
-The time measured is the wall-clock time to parse the file and find a satisfying assignment (or prove unsatisfiability).
+| Engine | Mode  | Files | SAT | UNSAT | Skip | Min (ms) | Median (ms) | Mean (ms) | Max (ms) | Total (ms) |
+| :----- | :---- | :---: | :-: | :---: | :--: | :------: | :---------: | :-------: | :------: | :--------: |
+| **JS** | DPLL  |  100  | 71  |  29   |  0   |  0.0473  |   3.0442    |  7.1014   | 39.5575  |  710.1423  |
+| **C**  | DPLL  |  100  | 71  |  29   |  0   |  0.0234  |   1.8565    |  4.0167   | 22.1344  |  401.6731  |
+| **JS** | BRUTE |  100  | 38  |   0   |  62  | 21.5558  |  153.2190   | 143.6005  | 268.4388 | 5456.8188  |
+| **C**  | BRUTE |  100  | 38  |   0   |  62  |  1.7132  |   13.7527   |  11.7318  | 23.6414  |  445.8098  |
 
-## 3. Test Cases
+> **Full Wall-Clock Benchmark Time:** `7.3502 s` (`7014.44 ms` pure solver time + `335.75 ms` harness/spawn/parsing overhead).
 
-We used a subset of the SATLIB `uuf50.218` dataset, which contains 1000 instances of 50 variables and 218 clauses, each constructed to be unsatisfiable. A random sample of 100 instances was used for the JavaScript benchmark.
+### Speedup Summary
 
-| File            | Variables | Clauses | Expected Result |
-| :-------------- | :-------- | :------ | :-------------- |
-| `sample.cnf`    | 3         | 2       | SATISFIABLE     |
-| `benchmark.cnf` | 10        | 10      | SATISFIABLE     |
-| `uuf50-*.cnf`   | 50        | 218     | UNSATISFIABLE   |
+| Mode                                | JS Mean (ms) | C Mean (ms) | Speedup (C vs. JS) |
+| :---------------------------------- | :----------: | :---------: | :----------------: |
+| **DPLL** (100 files)                |    7.1014    |   4.0167    |  **1.77x faster**  |
+| **Brute Force** (38 files, 20 vars) |   143.6005   |   11.7318   | **12.24x faster**  |
 
-## 4. Results (JavaScript)
+## 4. Why is C Faster?
 
-The JavaScript DPLL solver was run against 100 `uuf50` instances. It correctly reported `UNSATISFIABLE` on **all 100 instances** (100/100 accuracy).
+Both engines implement the exact same algorithms (truth-table brute force and DPLL with fixpoint unit propagation and pure literal elimination). The gap comes from the execution model:
 
-| Metric              | Value     |
-| :------------------ | :-------- |
-| **Minimum**         | 9.496 ms  |
-| **Median**          | 22.800 ms |
-| **Mean**            | 24.700 ms |
-| **90th Percentile** | 38.600 ms |
-| **Maximum**         | 57.060 ms |
-
-## 5. Results (C)
-
-_(To be completed once the C DPLL algorithm is implemented.)_
-
-| Test Case      | JS Time (ms) | C Time (ms) | Speedup Factor |
-| :------------- | :----------- | :---------- | :------------- |
-| `uuf50` (mean) | 24.7 ms      | TBD         | TBD            |
-
-## 6. Why is C Faster?
-
-The performance gap between C and JavaScript is not due to the algorithm (both use DPLL with Unit Propagation and Pure Literal Elimination). It is due to the **execution environment**.
-
-### 6.1 Memory Management
-
-- **JavaScript:** Every time the DPLL algorithm branches (e.g., `{ ...assignment, [branchVar]: true }`), the V8 engine must allocate a new object on the heap and copy the existing keys. Garbage collection adds further overhead.
-- **C:** The C implementation uses flat arrays (`int*`) and manual memory management. Assignments are written directly into a pre-allocated array, avoiding the overhead of object creation.
-
-### 6.2 Type Checking
-
-- **JavaScript:** Dynamically typed. The engine must check the type of every variable at runtime.
-- **C:** Statically typed. The compiler knows the exact size and type of every variable, allowing it to generate highly optimized machine code.
-
-### 6.3 The `-O3` Compiler Flag
-
-The C compiler with `-O3` performs aggressive optimizations, including loop unrolling, function inlining, and vectorization. The Node.js engine (V8) is highly optimized, but it cannot match the raw throughput of statically compiled C code for tight algorithmic loops.
-
-## 7. Conclusion
-
-For educational purposes, the JavaScript implementation is sufficient: it proves the algorithm works and is easy to read. However, for large-scale SAT solving, a low-level language like C is necessary to handle the exponential search space efficiently.
+- **Memory Layout & Allocation:** JS DPLL copies plain objects (`{ ...assignment, [v]: val }`) on every branch and forced step, triggering heap allocations and GC pressure. C operates on a flat, contiguous `int8_t*` array with `memcpy` snapshots on backtrack.
+- **Tight Loops in Brute Force:** Brute force has no branching overhead—it is a pure inner loop over $2^{20}$ bitmasks. Static typing and GCC `-O3` optimizations (inlining, loop unrolling, register allocation) yield a **12.2x** advantage over V8 here.
+- **Why DPLL's Gap is Smaller (1.77x):** V8's JIT compiler optimizes hot functions well, and both DPLL implementations still perform linear clause scans without watched literals, narrowing the relative gap compared to brute force.

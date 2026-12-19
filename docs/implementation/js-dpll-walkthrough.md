@@ -1,52 +1,70 @@
 # DPLL (JavaScript) — Code Walkthrough
 
-This walks through `src/dpll.js` function by function. Theory background: `../theory/dpll-algorithm.md`.
+This walks through `src/dpll.js` function by function. For the mathematical background, see [The DPLL Algorithm](../theory/dpll-algorithm.md).
 
-## Data representation
+## Execution Flow
 
-- A clause is an array of integers (literals): positive = variable, negative = its negation.
-- An assignment is a plain object: `{ [varNum]: boolean }`. A variable missing from the object is unassigned — not false, genuinely unknown. This three-state distinction (true / false / unassigned) is what lets `evaluateFormula` tell "contradiction" apart from "not yet decided."
+```mermaid
+flowchart TD
+    Start([dpll]) --> Eval{evaluateFormula}
+    Eval -- false --> UNSAT([return null])
+    Eval -- true --> Fill[Default unassigned vars to false] --> SAT([return full assignment])
+    Eval -- null --> UP{unitPropagate}
+    UP -- new assignment --> RecUP[return dpll propagated]
+    UP -- null --> PLE{pureLiteralElimination}
+    PLE -- new assignment --> RecPLE[return dpll pure]
+    PLE -- null --> Branch[Pick first unassigned var]
+    Branch --> TryT[dpll with var = true]
+    TryT -- non-null --> SAT
+    TryT -- null --> TryF[dpll with var = false]
+    TryF -- non-null --> SAT
+    TryF -- null --> UNSAT
+```
 
-## `evaluateFormula(clauses, assignment)`
+## Data Representation
 
-Walks every clause once. For each clause it checks every literal:
+- **Clauses:** `Array<Array<number>>` where positive integers (`v`) represent $x_v$ and negative integers (`-v`) represent $\neg x_v$.
+- **Assignment:** A plain object `{ [varNum]: boolean }`. An omitted key (`undefined`) represents an **unassigned** variable, giving the three-state logic (`true` / `false` / `undefined`) needed to distinguish a contradiction from an incomplete branch.
 
-- If the literal's variable is assigned and evaluates to true, the clause is satisfied — stop checking this clause.
-- If the variable is unassigned, note `hasUnassigned = true` and keep scanning (a later literal in the same clause might already be satisfied).
+## Function-by-Function Breakdown
 
-After checking all literals in a clause: if the clause isn't satisfied and had no unassigned literals, every literal in it evaluated to false — that's a logical contradiction, so the whole formula returns `false` immediately (no point checking the rest).
+### 1. `evaluateFormula(clauses, assignment)`
 
-If every clause got through without triggering that early return, the function returns `true` only if every clause was fully satisfied; otherwise `null` — meaning "undetermined, keep deciding variables."
+Scans every clause once and returns a three-way signal:
 
-This three-way return (`true` / `false` / `null`) is the control signal the rest of `dpll()` branches on.
+- **`false` (Contradiction):** Immediately returned if any clause is empty (`[]`) or has no satisfied literals and no unassigned literals.
+- **`true` (Satisfied):** Returned only if every clause has at least one literal evaluating to `true`.
+- **`null` (Incomplete):** No contradiction yet, but at least one clause remains unresolved.
 
-## `unitPropagate(clauses, assignment)`
+### 2. `unitPropagate(clauses, assignment)`
 
-A _unit clause_ is a clause with exactly one unassigned literal and no already-true literal — that literal **must** be true, or the clause fails. This is the same logical step as disjunctive syllogism: from `(¬a ∨ b)` and `a`, conclude `b`.
+A _unit clause_ has no satisfied literal and exactly one unassigned literal, forcing that variable's truth value.
 
-The function loops (`while (changed)`) rather than returning after the first unit found, because fixing one variable can turn another clause into a unit clause. Looping to a fixpoint here means `dpll()` doesn't have to re-enter the whole function just to pick up the next forced step — one call to `unitPropagate` resolves a whole chain of forced assignments.
+- Loops (`while (changed)`) to a **fixpoint** so chains of forced assignments resolve in a single pass rather than re-entering `dpll()`.
+- Returns the updated assignment object if any variable was forced, or `null` if no unit clauses existed.
 
-Each assignment update uses `{ ...current, [v]: val }` rather than mutating `current` in place. This means every assignment object in the recursion tree is its own immutable snapshot — a sibling branch (the `false` branch, if the `true` branch fails) never sees changes made by the other branch. The cost is an object copy per forced step; see the note at the bottom on why that's an accepted tradeoff here.
+### 3. `pureLiteralElimination(clauses, assignment)`
 
-## `pureLiteralElimination(clauses, assignment)`
+A variable is _pure_ if it appears with only one polarity across all currently unsatisfied clauses.
 
-A variable is _pure_ if, across every clause that isn't already satisfied, it only ever appears with one polarity (always positive, or always negative). If so, it can be fixed to the value that makes that polarity true — no remaining clause needs the opposite.
+- Skips already-satisfied clauses, then collects unassigned variables into `positive` and `negative` `Set`s.
+- Any variable present in only one set is assigned the value that satisfies all its occurrences. Returns `null` if none are found.
 
-The function first skips any clause that's already satisfied (its literals don't constrain purity), then, for each remaining clause, buckets each unassigned variable's literal into a `positive` or `negative` set. A variable in exactly one of the two sets is pure.
+### 4. `dpll(clauses, numVariables, assignment = {})`
 
-## `dpll(clauses, numVariables, assignment = {})`
+The recursive driver:
 
-The driver, following the numbered steps in the source:
+1. Evaluates the current assignment (`false` → `null`; `true` → fills any remaining unassigned variables up to `numVariables` with `false` and returns).
+2. Runs `unitPropagate()`; if it changes anything, recurses immediately (forced step, no branching).
+3. Runs `pureLiteralElimination()`; if it changes anything, recurses immediately.
+4. Picks the lowest-numbered unassigned variable and branches using nullish coalescing:
+    ```js
+    return (
+        dpll(clauses, numVariables, { ...assignment, [branchVar]: true }) ??
+        dpll(clauses, numVariables, { ...assignment, [branchVar]: false })
+    );
+    ```
 
-1. **Evaluate** the current (possibly partial) assignment.
-2. If it's a contradiction (`false`), return `null` — this branch of the search is dead. This is the recursive base case for failure.
-3. If it's fully satisfied (`true`), fill in any variable that never appeared in any clause (defaulting to `false`, since it's unconstrained) and return the complete assignment. This uses `numVariables` from the DIMACS header rather than scanning the clauses, so a declared-but-unused variable still ends up in the result.
-4. Otherwise (`null`, undetermined), try **unit propagation**. If it forces any assignment, recurse immediately on the updated assignment — this is not a new branch point, just following a forced chain.
-5. If no unit was found, try **pure literal elimination**, same pattern.
-6. If neither rule fires, we've run out of "free" deductions and must **branch**: pick the first unassigned variable, recurse once assuming it's `true`. If that whole subtree returns `null` (UNSAT), the `??` operator falls through to recursing with it `false` instead. If both return `null`, this function also returns `null` — which is exactly what propagates back up as "UNSAT" once every branch has been tried.
+## Design Tradeoff: Immutable Object Spreads
 
-An `UNSAT` result bubbling all the way up therefore means every leaf of this binary search tree hit a contradiction — a constructive proof by exhaustive case analysis, which is the connection to proof-by-contradiction made in the theory doc.
-
-## Known tradeoff: object-spread assignments
-
-Every forced step and every branch copies the whole assignment object (`{ ...assignment, [v]: val }`). This is simple and correct — nothing in one branch can leak into another — at the cost of an O(n) copy per step. Production solvers use a single mutable array plus an undo trail on backtrack instead. We kept the copy-based approach here because it's far easier to reason about and verify, which matters more for a course project than raw throughput; the benchmark numbers in `docs/implementation/benchmarks.md` show it's fast enough for 50-variable, 218-clause instances regardless.
+Cloning `{ ...assignment, [v]: val }` on forced steps and branches guarantees that sibling branches can never leak state into one another, at the cost of $O(n)$ object copies and GC pressure. Production solvers use a mutable array with an undo trail (closer to the C engine's `int8_t*` snapshot approach). For a course project, immutability keeps the logic easy to verify—and as shown in [JS vs. C Performance](../benchmarks/benchmarking.md), it still solves 50-variable, 218-clause SATLIB instances in a few milliseconds.

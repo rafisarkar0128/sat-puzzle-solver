@@ -55,11 +55,11 @@ p cnf 3 3
 ```
 
 This does **not** produce the same 3 clauses as the single-line version
-above. It produces four clauses: `[1, -3]`, `[2]`, `[3]`, and `[-1, -2]` —
-the standalone `0` line contributes nothing (see "Empty clauses" below), and
-`2` / `3 0` become two separate unit-ish clauses instead of one `2 OR 3`
-clause. **Always keep one clause per line** when generating `.cnf` files for
-this project.
+above. It produces **five** clauses: `[1, -3]`, `[]`, `[2]`, `[3]`, and
+`[-1, -2]` — the standalone `0` line becomes an empty clause `[]` (which
+immediately forces `UNSAT`, see "Empty clauses" below), and `2` / `3 0`
+become two separate unit clauses instead of one `2 OR 3` clause. **Always
+keep one clause per line** when generating `.cnf` files for this project.
 
 A line beginning with `c` (the whole trimmed line, not just a word
 containing "c") is treated as a comment and skipped. A line beginning with

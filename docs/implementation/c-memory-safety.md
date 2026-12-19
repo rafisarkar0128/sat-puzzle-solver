@@ -1,67 +1,66 @@
-# Manual Memory Management Notes
+# C Engine — Memory Safety & Ownership
 
-JavaScript's garbage collector means a stray reference just gets cleaned up
-later. C has none of that: every `malloc` needs exactly one matching `free`,
-called only after nothing will read that memory again. Get this wrong and the
-bug doesn't always show up where you made the mistake — it can crash later,
-somewhere unrelated, or only on a different machine or input. That's the
-"Russian roulette" quality of C memory bugs, and it's the main thing this
-project asks you to reason about that the JS side doesn't.
+Unlike JavaScript's garbage collector, C requires explicit ownership for every heap allocation: every `malloc`/`calloc` must have exactly one matching `free` on every execution path—including early returns and error exits.
 
-## Bugs currently present in `parse_dimacs` / `main`
+## Ownership Model
 
-**1. Freeing uninitialized pointers.**
-`formula->clauses` is allocated for `num_clauses` pointers, from the file's
-declared header count. But only `clause_count` of them actually get a real,
-`malloc`'d clause assigned to them during parsing. If the file has fewer
-well-formed clause lines than its header claims (or any line is malformed),
-the remaining slots hold whatever bytes were already in that memory — `malloc`
-does not zero it. `main`'s cleanup loop then calls `free()` on every slot up
-to `num_clauses`, garbage pointers included. Calling `free` on a pointer that
-was never returned by `malloc` is undefined behavior: anything from an
-immediate crash to silent heap corruption that surfaces minutes later in
-unrelated code.
+```mermaid
+flowchart LR
+    subgraph FormulaLifecycle["Formula (structures.c)"]
+        F1[init_formula] --> F2[parse_dimacs<br/>allocates clauses & clause_sizes]
+        F2 --> F3[free_formula<br/>frees each clause, clauses, clause_sizes]
+    end
 
-_Fix:_ either `calloc` the pointer array (zero-initializes to `NULL`, and
-`free(NULL)` is a guaranteed safe no-op), or store the real `clause_count` in
-`Formula` and have the cleanup loop use that bound instead of `num_clauses`.
+    subgraph SolverLifecycle["Assignment (main.c)"]
+        A1[calloc num_variables] --> A2[solver_func]
+        A2 --> A3[free solution.values]
+    end
 
-**2. No bounds check against the declared clause count.**
-`formula->clauses[clause_count] = current_clause;` never checks
-`clause_count < formula->num_clauses`. A hand-edited or malformed `.cnf` file
-with more clause lines than its header promises causes this write to land
-past the end of the `malloc`'d array — a heap buffer overflow.
-
-_Fix:_ check the bound before writing; treat an overflow as a parse error.
-
-**3. Unchecked `realloc`.**
-
-```c
-current_clause = (int*)realloc(current_clause, capacity * sizeof(int));
+    subgraph DPLLLifecycle["Backtrack Snapshot (dpll.c)"]
+        S1[malloc snapshot] --> S2[memcpy values]
+        S2 --> S3[Recurse / Restore on UNSAT]
+        S3 --> S4[free snapshot on every return]
+    end
 ```
 
-If `realloc` fails (returns `NULL`, e.g. out of memory), this line discards
-the only pointer to the original, still-valid block — a leak — and the very
-next line writes through a `NULL` pointer.
+### 1. `Formula` (`structures.c`, `parser.c`)
 
-_Fix:_ `realloc` into a temporary pointer, check it's non-`NULL`, and only
-then overwrite `current_clause`.
+- `init_formula()` zeroes counts and sets `clauses` and `clause_sizes` to `NULL` so `free_formula()` is always safe to call, even if parsing fails midway.
+- `free_formula()` iterates over `num_clauses`, frees each `clauses[i]`, frees the pointer array and `clause_sizes`, and resets all pointers to `NULL` to prevent double-frees or dangling pointers.
 
-**4. No guard if the header line is missing or out of order.**
-`formula->clauses` and `clause_sizes` start `NULL` (set in `main`'s
-`{0, 0, NULL, NULL}`). If a clause line appears before the `p cnf` header in a
-malformed file, the write happens through a `NULL` pointer.
+### 2. `Assignment` (`main.c`)
 
-## General rules worth adopting from here
+- `run_solver_with_timer()` allocates `solution->values` with `calloc(formula->num_variables, sizeof(int8_t))`, guaranteeing all variables start in the `0` (unassigned) state.
+- `main()` frees `solution.values` immediately after each solver finishes.
 
-- **One `malloc`, one `free`**, reachable on every code path including error paths.
-- **Check every `malloc`/`realloc`/`calloc` return value** before dereferencing it.
-- **Never free the same pointer twice**, and never touch a pointer after it's freed. Setting a pointer to `NULL` right after freeing it is a cheap habit that turns a use-after-free into a safe, loud `NULL` dereference instead of silent corruption.
-- **Prefer `calloc` for arrays of pointers** — a zeroed array makes "this slot was never filled" an explicit, checkable `NULL` rather than garbage.
-- **Track how many entries were actually populated**, separately from how many were requested, so cleanup only ever frees real allocations.
+### 3. Backtracking Snapshots (`dpll.c`)
 
-## Catching these automatically (do this before the demo)
+- Before mutating `assignment->values` via unit propagation, pure literal elimination, or branching, `dpll_solve()` allocates a per-frame `int8_t* snapshot` and copies the current state with `memcpy`.
+- If a recursive branch returns `false` (`UNSAT`), `memcpy` restores the exact prior state and `free(snapshot)` executes before returning.
 
-- **AddressSanitizer:** `gcc -fsanitize=address -g -O1 -o sat-solver *.c`, then run normally. It reports the exact line of any invalid read/write, double free, or use-after-free the instant it happens.
-- **Valgrind:** `valgrind --leak-check=full ./sat-solver tests/sample.cnf` — reports leaks and invalid accesses once the program exits.
-- **Test with a deliberately malformed `.cnf`** (wrong declared clause count, missing header, truncated last clause) to confirm the parser fails with a clean error message instead of crashing.
+## Real-World Bugs Caught During Development
+
+1. **Stack Buffer Overflow in `pure_literal_elimination()` (`dpll.c`):**
+    - _Cause:_ The stack arrays `positive[num_variables]` and `negative[num_variables]` were sized for unique variables, but the initial loop pushed a variable on every _occurrence_ across unsatisfied clauses.
+    - _Fix:_ Added deduplication checks before appending so each array holds at most one entry per unique variable.
+2. **Redundant Subtree Exploration After Unit Propagation (`dpll.c`):**
+    - _Cause:_ Falling through to pure literal elimination and branching after a failed forced unit propagation caused exponential wasted work (~800× slowdown) and unnecessary snapshot allocations.
+    - _Fix:_ Returning immediately after unit propagation or pure literal elimination recurses, restoring the snapshot only on failure.
+
+## Known Scope & Tradeoffs
+
+- **Variable-Length Arrays (VLAs):** `pure_literal_elimination()` uses stack VLAs sized to `formula->num_variables`. This is fast for typical SATLIB instances (20–1000 variables), though empty (`0`-variable) formulas or massive variable counts would require heap allocation.
+- **Fixed-Width Limits:** `int16_t` literals cap variable IDs at `32,767`, and `brute_force_solve()` uses `uint32_t` bitmasks (guarded at `> 25` variables in `main.c`).
+
+## Verification with Sanitizers
+
+Before releases or demos, build and test with AddressSanitizer or Valgrind:
+
+```bash
+# AddressSanitizer + UndefinedBehaviorSanitizer
+gcc -fsanitize=address,undefined -g -O1 -std=c11 -o sat-solver *.c
+./sat-solver --dpll ../tests/sample.cnf
+
+# Valgrind leak check
+valgrind --leak-check=full ./sat-solver --dpll ../tests/sample.cnf
+```

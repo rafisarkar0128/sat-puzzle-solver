@@ -1,61 +1,69 @@
 # C Engine — Architecture Overview
 
-Status: parsing and CLI only. `main()` reads and reports a DIMACS file; the
-`// TODO: Call DPLL or Brute Force here` in `main.c` marks where the solver
-itself still needs to be wired in. This doc describes what currently exists.
+The C engine (`c-engine/`) is a modular, standalone implementation of both the Brute Force and DPLL solvers, designed to mirror the JavaScript engine's behavior while minimizing memory footprint and execution overhead.
 
-## Data structures
+## Module Layout
+
+```mermaid
+flowchart TD
+    M[main.c<br/>CLI, Timer, Orchestration] --> P[parser.c / .h<br/>DIMACS Parser]
+    M --> U[util.c / .h<br/>TTY Detection & --auto Output]
+    M --> B[brute.c / .h<br/>Bitmask Brute Force]
+    M --> D[dpll.c / .h<br/>DPLL Solver]
+    P --> S[structures.c / .h<br/>Formula, Assignment, Options]
+    B --> S
+    D --> S
+    U --> S
+```
+
+## Core Data Structures (`structures.h`)
+
+Fixed-width integer types from `<stdint.h>` are used to keep cache footprint small:
 
 ```c
 typedef struct {
-    int num_variables;
-    int num_clauses;
-    int** clauses;      // clauses[i] is a malloc'd array of literals (clause i)
-    int* clause_sizes;  // clause_sizes[i] is the length of clauses[i]
+    uint16_t num_variables; // Max 65,535
+    uint16_t num_clauses;   // Max 65,535
+    int16_t** clauses;      // Jagged 2D array of signed literals
+    uint16_t* clause_sizes; // Length of each clause
 } Formula;
 
 typedef struct {
-    int* values;   // size num_variables + 1 (1-indexed; values[0] unused)
-    int size;
+    int8_t* values; // 0-indexed array: 0 = unassigned, 1 = true, -1 = false
+    uint16_t size;  // Number of variables
 } Assignment;
 ```
 
-`Formula` is a jagged 2D array: `clauses` is an array of pointers, each pointing to its own separately `malloc`'d array of literals. `Assignment` is declared for the eventual solver but not yet used anywhere.
+## DPLL Execution Flow (`dpll.c`)
 
-```c
-typedef struct {
-    int run_brute, run_dpll, show_timer, show_full;
-    char* filepath;
-} Options;
+```mermaid
+flowchart TD
+    Start([dpll_solve]) --> Eval{check_assignment}
+    Eval -- Contradiction --> RetFalse([Return false / UNSAT])
+    Eval -- No contradiction --> AllSat{All clauses satisfied?}
+    AllSat -- Yes --> Fill[Set unassigned vars to -1] --> RetTrue([Return true / SAT])
+    AllSat -- No --> Snap[malloc + memcpy snapshot]
+    Snap --> UP{unit_propagate}
+    UP -- Forced vars --> RecUP[Recurse dpll_solve]
+    RecUP --> RestoreUP[Restore snapshot if UNSAT & return]
+    UP -- None --> PLE{pure_literal_elimination}
+    PLE -- Found pure --> RecPLE[Recurse dpll_solve]
+    RecPLE --> RestorePLE[Restore snapshot if UNSAT & return]
+    PLE -- None --> Branch[Pick first unassigned var]
+    Branch --> TryT[Try var = 1 -> dpll_solve]
+    TryT -- SAT --> RetTrue
+    TryT -- UNSAT --> TryF[Restore snapshot, try var = -1 -> dpll_solve]
+    TryF -- SAT --> RetTrue
+    TryF -- UNSAT --> Backtrack[Restore snapshot, free, return false]
 ```
 
-Plain flag struct, filled in by `parse_args`.
+## Output Modes (`util.c`)
 
-## `parse_args` → `Options`
+- **Interactive TTY:** Automatically detects `isatty(STDOUT_FILENO)` once at startup and enables ANSI colors (`colors.h`) only for human terminals.
+- **Machine-Readable (`--auto`):** Suppresses colors and banners, emitting a single semicolon-delimited line per solver run (`filepath;solver;status;elapsed_ms;{json}`) consumed directly by `benchmark/runners.js`.
 
-Scans `argv`, matching each `--flag` string and setting the corresponding field. A non-flag argument is treated as the file path. If neither `--brute` nor `--dpll` is given, both default to on (matching the JS CLI's behavior). Exits with the usage message on a missing or unrecognized argument.
+## Memory Ownership
 
-## `parse_dimacs` → populates `Formula`
-
-1. Opens the file; bails out (returns 0) if it can't.
-2. Reads line by line with `fgets`. Comment (`c`), blank, `%`, and `0`-leading lines are skipped.
-3. On the header line (`p cnf V C`), allocates the two top-level arrays — `clauses` (an array of `V`... actually `C` pointers) and `clause_sizes` — sized from the declared clause count.
-4. On every other (clause) line: builds one clause using the classic C growable-array pattern — start with a small guess (`capacity = 10`), `malloc` it, and `realloc` (doubling) whenever it fills up while tokens remain. `strtok` splits on whitespace; each token becomes a literal via `atoi` until a `0` terminator is seen.
-5. A successfully terminated, non-empty clause is stored into `formula->clauses[clause_count]`; an unterminated line's partial buffer is freed to avoid a leak.
-6. Closes the file, returns success.
-
-## `main`
-
-Parses options, parses the file, prints the variable/clause counts, then (currently) goes straight to cleanup: frees each clause buffer, then the two top-level arrays.
-
-## Ownership summary
-
-- Each `clauses[i]` buffer is owned by `Formula` and freed exactly once, in `main`'s cleanup loop.
-- The `clauses` pointer-array and `clause_sizes` array are likewise owned by `Formula`.
-- See `c-memory-safety-notes.md` for where this ownership currently has gaps.
-
-## Next steps
-
-- Split into `parser.c`/`parser.h`, `dpll.c`/`dpll.h`, `structures.h` per the README's planned layout.
-- Actually call the DPLL (or brute-force) solver from `main`, using `opts.run_dpll`/`opts.run_brute`.
-- Fix the issues in `c-memory-safety-notes.md` before relying on this for the benchmark comparison.
+- `Formula` owns `clauses`, each `clauses[i]`, and `clause_sizes`, all released via `free_formula()`.
+- `main.c` allocates `Assignment.values` via `calloc` per solver run and frees it immediately after reporting.
+- `dpll_solve()` allocates a per-frame `int8_t* snapshot` for backtracking and frees it on every return path.
