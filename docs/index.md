@@ -1,6 +1,6 @@
 # SAT Puzzle Solver
 
-A dual-engine Boolean Satisfiability (SAT) solver implemented in **JavaScript (Node.js)** and **C (C11)**, featuring both **Brute Force** truth-table evaluation and the **DPLL** (Davis–Putnam–Logemann–Loveland) backtracking algorithm with unit propagation and pure literal elimination.
+A dual-engine Boolean Satisfiability (SAT) solver implemented in **JavaScript (Node.js)** and **C (GNU11)**, featuring both **Brute Force** truth-table evaluation and the **DPLL** (Davis–Putnam–Logemann–Loveland) backtracking algorithm with unit propagation and pure literal elimination.
 
 Built as a Discrete Mathematics (CSE173) project at North South University to bridge formal propositional logic with low-level systems performance and reproducible benchmarking.
 
@@ -42,7 +42,7 @@ pnpm benchmark --both --mode both --random --limit 100
 | **Theory**         | [The DPLL Algorithm](./theory/dpll-algorithm.md)                       | Unit propagation, pure literal elimination, branching, and backtracking   |
 | **Implementation** | [DIMACS Format](./implementation/dimacs-format.md)                     | Supported CNF syntax, empty clauses, and parser boundaries                |
 | **Implementation** | [JS DPLL Walkthrough](./implementation/js-dpll-walkthrough.md)         | Function-by-function trace of `src/dpll.js` and immutability tradeoffs    |
-| **Implementation** | [C Engine Architecture](./implementation/c-engine-architecture.md)     | Modular C11 layout, fixed-width types, and `--auto` output protocol       |
+| **Implementation** | [C Engine Architecture](./implementation/c-engine-architecture.md)     | Modular GNU11 layout, fixed-width types, and `--auto` output protocol     |
 | **Implementation** | [C Memory Safety](./implementation/c-memory-safety.md)                 | Allocation ownership, backtracking snapshots, and ASan/Valgrind checks    |
 | **Benchmarks**     | [JS vs. C Performance](./benchmarks/benchmarking.md)                   | Hardware specs, isolated timing methodology, and 100-file SATLIB results  |
 | **Benchmarks**     | [Benchmark CLI Reference](./benchmarks/cli-reference.md)               | All `pnpm benchmark` flags, conflict rules, and the `--auto` IPC protocol |

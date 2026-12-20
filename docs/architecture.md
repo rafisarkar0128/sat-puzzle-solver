@@ -45,7 +45,7 @@ Designed for clarity and direct correspondence with the theoretical DPLL rules:
 
 ## 2. C Engine (`c-engine/`)
 
-A standalone C11 port built for cache efficiency and zero-GC overhead:
+A standalone GNU11 port built for cache efficiency and zero-GC overhead:
 
 - **`structures.h / .c`:** Compact, fixed-width data structures (`uint16_t`, `int16_t`, `int8_t`) representing formulas and 0-indexed three-state assignments (`0` unassigned, `1` true, `-1` false).
 - **`parser.h / .c`:** Dynamic DIMACS parser populating the jagged 2D `clauses` array.

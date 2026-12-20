@@ -58,7 +58,7 @@ Before releases or demos, build and test with AddressSanitizer or Valgrind:
 
 ```bash
 # AddressSanitizer + UndefinedBehaviorSanitizer
-gcc -fsanitize=address,undefined -g -O1 -std=c11 -o sat-solver *.c
+gcc -fsanitize=address,undefined -g -O1 -std=gnu11 -o sat-solver *.c
 ./sat-solver --dpll ../tests/sample.cnf
 
 # Valgrind leak check
